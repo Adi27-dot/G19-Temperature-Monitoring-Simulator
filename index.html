@@ -1,0 +1,3601 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>G19 · Temperature Monitoring &amp; Fan-Control Simulator</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b0f17;
+  --bg-subtle: #111722;
+  --surface: #151c28;
+  --surface-2: #1b2333;
+  --surface-hover: #222c40;
+  --border: #263145;
+  --border-strong: #35445f;
+  --text: #edf2f9;
+  --text-secondary: #9fb0c7;
+  --text-muted: #6e809b;
+  --accent: #0ea5e9;
+  --accent-soft: rgba(14, 165, 233, 0.14);
+  --accent-text: #38bdf8;
+  --ok: #10b981;
+  --ok-soft: rgba(16, 185, 129, 0.14);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.32);
+  --stage-bg: radial-gradient(circle at 50% 25%, #192336, #0b1019);
+  --code-bg: #0d131d;
+  --code-text: #7dd3fc;
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-axis: #6e809b;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 7px;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f1f5f9;
+  --bg-subtle: #e2e8f0;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent: #0284c7;
+  --accent-soft: rgba(2, 132, 199, 0.10);
+  --accent-text: #0369a1;
+  --ok: #059669;
+  --ok-soft: rgba(5, 150, 105, 0.12);
+  --warn: #d97706;
+  --warn-soft: rgba(217, 119, 6, 0.12);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.11);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+  --stage-bg: radial-gradient(circle at 50% 25%, #1e293b, #0f172a);
+  --code-bg: #f8fafc;
+  --code-text: #0369a1;
+  --chart-grid: rgba(15, 23, 42, 0.08);
+  --chart-axis: #64748b;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 16px 18px 64px;
+}
+
+/* Header */
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+.logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.4px;
+  flex: 0 0 auto;
+  box-shadow: var(--shadow-sm);
+}
+
+h1 {
+  font-size: clamp(16px, 2vw, 21px);
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.2px;
+  color: var(--text);
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge-sim {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+/* Navigation Tabs */
+nav.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  scrollbar-width: none;
+  box-shadow: var(--shadow-sm);
+}
+
+nav.tabs::-webkit-scrollbar { display: none; }
+
+nav.tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  color: var(--text-secondary);
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+nav.tabs button:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+nav.tabs button.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.tab { display: none; }
+.tab.active { display: block; }
+
+/* Icons */
+.ico {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Panels & Cards */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.sim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .sim-grid { grid-template-columns: 1fr; }
+}
+
+/* 3D Stage */
+#stage {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--stage-bg);
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 960px) {
+  #stage { aspect-ratio: 16 / 10; }
+}
+
+#scene3d {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+#scene3d:active { cursor: grabbing; }
+
+.stage-tag {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  max-width: calc(100% - 215px);
+  background: rgba(11, 15, 23, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #cbd5e1;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+@media (max-width: 520px) {
+  .stage-tag {
+    font-size: 9px;
+    padding: 3px 6px;
+    max-width: calc(100% - 175px);
+    line-height: 1.25;
+  }
+}
+
+.inspect-card {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: min(260px, calc(100% - 20px));
+  background: rgba(11, 16, 26, 0.90);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #e2e8f0;
+  font-size: 11.5px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  z-index: 4;
+  display: none;
+}
+
+.inspect-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.inspect-title {
+  font-weight: 700;
+  font-size: 12px;
+  color: #38bdf8;
+}
+
+.inspect-close {
+  background: transparent;
+  border: 0;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+.inspect-close:hover { color: #ffffff; }
+
+.inspect-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.inspect-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #94a3b8;
+}
+.inspect-row strong {
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-hint {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  background: rgba(11, 15, 23, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #94a3b8;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.stage-controls {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: flex;
+  gap: 6px;
+}
+
+.camera-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: inherit;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.camera-btn:hover {
+  background: rgba(30, 41, 59, 0.96);
+  border-color: #38bdf8;
+}
+
+/* 2D Fallback */
+#fallback3d {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  color: #cbd5e1;
+}
+
+.fb-room {
+  position: relative;
+  width: 164px;
+  height: 164px;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  background: #0f172a;
+}
+
+.fb-led {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.fb-rotor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 104px;
+  height: 104px;
+  margin: -52px 0 0 -52px;
+  transform-origin: 50% 50%;
+}
+
+.fb-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.fb-blade {
+  position: absolute;
+  left: 48px;
+  top: 6px;
+  width: 8px;
+  height: 40px;
+  border-radius: 4px;
+  background: #38bdf8;
+  transform-origin: 50% 46px;
+}
+.fb-blade:nth-child(2) { transform: rotate(90deg); }
+.fb-blade:nth-child(3) { transform: rotate(180deg); }
+.fb-blade:nth-child(4) { transform: rotate(270deg); }
+
+/* Dashboard Cards */
+.dash {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-primary {
+  border-color: var(--border-strong);
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tag {
+  font-size: 9.5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: 4px;
+  padding: 1px 6px;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+}
+
+.sensor-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-top: 6px;
+}
+
+.sensor-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.temp-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.temp-main {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.temp-value {
+  font-size: clamp(42px, 8vw, 56px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+  transition: color 0.2s ease;
+}
+
+.temp-value.warm { color: var(--warn); }
+.temp-value.hot { color: var(--danger); }
+
+.unit {
+  font-size: 18px;
+  color: var(--text-muted);
+  font-weight: 700;
+  padding-bottom: 5px;
+}
+
+.gauge {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  margin-top: 14px;
+}
+
+.gauge .fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  transition: width 0.15s linear;
+  background: linear-gradient(90deg, var(--ok), var(--warn), var(--danger));
+}
+
+.gauge .marker {
+  position: absolute;
+  top: -5px;
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  transition: left 0.15s ease;
+  z-index: 2;
+}
+
+.gauge-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status Pills */
+.pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.pill.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.pill.warm {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.pill.hot, .pill.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-color: rgba(14, 165, 233, 0.35);
+}
+
+.pill.overheat {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.pill.off {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+/* Fan Card */
+.fan-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+#fanIcon {
+  transform-origin: 50% 50%;
+  flex: 0 0 auto;
+}
+#fanIcon g {
+  fill: var(--text-muted);
+  transition: fill 0.2s;
+}
+#fanIcon.on g {
+  fill: var(--accent-text);
+}
+
+.fan-speed {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.mosfet-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-top: 6px;
+}
+
+/* Segmented Control */
+.seg {
+  display: flex;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.seg button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 8px;
+  border-radius: 7px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.seg button.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.field label {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+input[type=number], select {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  width: 100px;
+  font-family: inherit;
+}
+
+select { width: 100%; }
+input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 12.5px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.btn.primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn.danger {
+  background: var(--danger-soft);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: var(--danger);
+}
+
+.btn.tiny {
+  padding: 5px 10px;
+  font-size: 11.5px;
+  border-radius: 7px;
+}
+
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btnrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.btnrow.three { grid-template-columns: 1fr 1fr 1fr; }
+
+.kbd-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  font-size: 10px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-secondary);
+}
+
+/* Telemetry Stats Grid */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+@media (max-width: 1024px) {
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 13px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s;
+}
+
+.stat:hover {
+  border-color: var(--border-strong);
+}
+
+.stat .k {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+}
+
+.stat .v {
+  font-size: 17px;
+  font-weight: 700;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.stat .sub-v {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Chart & Event Log */
+.bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+  align-items: stretch;
+}
+
+@media (max-width: 960px) {
+  .bottom-grid { grid-template-columns: 1fr; }
+}
+
+#chartWrap { display: flex; flex-direction: column; }
+
+#chart {
+  width: 100%;
+  height: 230px;
+  display: block;
+  margin-top: 8px;
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+.legend i {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.event-log-list {
+  max-height: 245px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  padding-right: 4px;
+}
+
+.event-item {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.event-item:last-child { border-bottom: none; }
+
+.event-time {
+  color: var(--text-muted);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+.event-type {
+  font-weight: 700;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.event-type.warn { color: var(--danger); background: var(--danger-soft); }
+.event-type.ok { color: var(--ok); background: var(--ok-soft); }
+.event-type.info { color: var(--accent-text); background: var(--accent-soft); }
+
+/* Content Tabs (Hardware, Calc, Learn, Viva, Tests) */
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+@media (max-width: 900px) {
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+}
+
+.grid2 > *, .sim-grid > *, .panel { min-width: 0; }
+.tscroll { overflow-x: auto; max-width: 100%; }
+
+h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 20px 0 8px;
+  color: var(--text);
+}
+h2:first-child { margin-top: 0; }
+
+h3 {
+  font-size: 13.5px;
+  font-weight: 700;
+  margin: 16px 0 6px;
+  color: var(--text);
+}
+
+p, li {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+ul, ol { padding-left: 20px; margin: 6px 0; }
+
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--code-text);
+}
+
+code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+.comp-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.comp-card .comp-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.comp-card .comp-spec {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  padding: 2px 7px;
+  border-radius: 5px;
+  margin-bottom: 6px;
+}
+
+.comp-card p {
+  font-size: 12.5px;
+  margin: 0;
+}
+
+/* Block Diagram & Flowchart */
+.bd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.bd-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 9px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.bd-box.branch {
+  background: var(--accent-soft);
+  border-color: rgba(14, 165, 233, 0.35);
+  color: var(--accent-text);
+}
+
+.bd-arrow { color: var(--text-muted); font-weight: 800; }
+
+.flow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin: 10px 0;
+}
+
+.fbox {
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+  width: 100%;
+  max-width: 340px;
+}
+
+.fbox.dec {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  border-radius: 999px;
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.farrow { color: var(--text-muted); font-weight: 800; line-height: 1; font-size: 12px; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin: 10px 0;
+}
+
+th, td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+th {
+  color: var(--text-muted);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-weight: 700;
+}
+
+td { color: var(--text-secondary); }
+
+/* Accordion Details */
+details {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-bottom: 8px;
+}
+
+details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+details p { margin: 8px 0 0; }
+
+/* Callouts */
+.note {
+  border-left: 3px solid var(--warn);
+  background: var(--warn-soft);
+  padding: 10px 13px;
+  border-radius: 0 9px 9px 0;
+  font-size: 12.5px;
+  color: var(--text);
+  margin: 10px 0;
+}
+
+.note-blue {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 10px 13px;
+  border-radius: 0 9px 9px 0;
+  font-size: 12.5px;
+  color: var(--text);
+  margin: 10px 0;
+}
+
+.note-red {
+  border-left: 3px solid var(--danger);
+  background: var(--danger-soft);
+  padding: 10px 13px;
+  border-radius: 0 9px 9px 0;
+  font-size: 12.5px;
+  color: var(--text);
+  margin: 10px 0;
+}
+
+/* Toasts */
+#toasts {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 60;
+  max-width: min(340px, 88vw);
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  color: var(--text);
+  padding: 10px 13px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  animation: slideIn 0.2s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Dedicated Print Summary Report */
+#printReport { display: none; }
+
+@media print {
+  body { background: #ffffff !important; color: #0f172a !important; margin: 0; }
+  .wrap { max-width: 100%; padding: 0; }
+  .wrap > *:not(#printReport), #toasts { display: none !important; }
+  #printReport {
+    display: block !important;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #0f172a;
+    padding: 16px 20px;
+  }
+  .pr-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .pr-title { font-size: 18px; font-weight: 800; margin: 0 0 3px; }
+  .pr-sub { font-size: 11.5px; color: #475569; margin: 0; }
+  .pr-badge {
+    border: 1px solid #b45309;
+    color: #b45309;
+    background: #fef3c7;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+  }
+  .pr-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .pr-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    break-inside: avoid;
+  }
+  .pr-box h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #475569;
+    margin: 0 0 8px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 4px;
+  }
+  .pr-table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin: 0; }
+  .pr-table td { padding: 4px 0; border-bottom: 1px solid #f1f5f9; color: #334155; }
+  .pr-table td:last-child { text-align: right; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; }
+  .pr-table tr:last-child td { border-bottom: none; }
+  .pr-chart-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    break-inside: avoid;
+  }
+  .pr-chart-box img { width: 100%; height: auto; max-height: 220px; object-fit: contain; display: block; }
+  .pr-disclaimer {
+    border-left: 3px solid #d97706;
+    background: #fffbeb;
+    padding: 8px 11px;
+    font-size: 11px;
+    color: #78350f;
+    border-radius: 0 6px 6px 0;
+    break-inside: avoid;
+  }
+}
+
+footer {
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  padding: 24px 0 0;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">G19</div>
+      <div>
+        <h1>Temperature Monitoring &amp; Fan-Control System</h1>
+        <div class="sub">First-Year B.Tech IT · BEEE PBL Project · Interactive Engineering Simulator</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btnThemeToggle" class="btn tiny" title="Switch Light / Dark theme">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span id="themeLabel">Light Mode</span>
+      </button>
+      <button id="btnUnitToggle" class="btn tiny" title="Toggle Celsius / Fahrenheit display">°C / °F</button>
+      <button id="btnPrintReport" class="btn tiny" title="Print summary report">
+        <svg class="ico" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Report
+      </button>
+      <div class="badge-sim"><span class="badge-dot"></span>SIMULATED DATA</div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Primary Sections">
+    <button class="active" data-tab="tab-sim">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Simulator
+    </button>
+    <button data-tab="tab-hardware">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+      Hardware Design
+    </button>
+    <button data-tab="tab-calc">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+      Thermal Calculations
+    </button>
+    <button data-tab="tab-learn">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      Principle &amp; Algorithm
+    </button>
+    <button data-tab="tab-viva">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Viva Prep
+    </button>
+    <button data-tab="tab-tests">
+      <svg class="ico" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Test Cases
+    </button>
+  </nav>
+
+  <!-- ============ TAB 1: SIMULATOR ============ -->
+  <section id="tab-sim" class="tab active">
+    <div class="sim-grid">
+      <div class="panel" style="padding:12px">
+        <div id="stage">
+          <canvas id="scene3d"></canvas>
+          <div class="stage-tag">SIMULATED DATA · ILLUSTRATIVE VIRTUAL ROOM</div>
+          <div class="stage-hint">Drag to orbit · Scroll to zoom · Click fan or sensor</div>
+          <div class="stage-controls">
+            <button id="btnCamRoom" class="camera-btn" style="display:none">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              Room View
+            </button>
+            <button id="btnCamCircuit" class="camera-btn">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Circuit View
+            </button>
+            <button id="btnCamReset" class="camera-btn" title="Reset 3D camera">Reset View</button>
+          </div>
+          <div id="inspectCard" class="inspect-card" role="dialog" aria-label="3D Component Inspector">
+            <div class="inspect-head">
+              <span id="inspectTitle" class="inspect-title">Component</span>
+              <button id="btnInspectClose" class="inspect-close" aria-label="Close inspector">×</button>
+            </div>
+            <div id="inspectRows" class="inspect-rows"></div>
+          </div>
+          <div id="fallback3d">
+            <div class="fb-room">
+              <div class="fb-led" id="fbLed"></div>
+              <div class="fb-rotor" id="fbRotor">
+                <div class="fb-blade"></div><div class="fb-blade"></div>
+                <div class="fb-blade"></div><div class="fb-blade"></div>
+                <div class="fb-hub"></div>
+              </div>
+            </div>
+            <div class="muted" style="text-align:center;max-width:250px;color:#94a3b8">
+              WebGL 3D view unavailable — 2D fallback active. All simulation logic continues running.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash">
+        <!-- Room Temperature Card -->
+        <div class="card card-primary">
+          <div class="row-between">
+            <span class="label">Room Temperature <span class="tag">SIM</span></span>
+            <span id="tempStateLabel" class="pill ok">NORMAL</span>
+          </div>
+          <div class="temp-readout">
+            <div class="temp-main">
+              <span id="tempValue" class="temp-value">26.0</span>
+              <span class="unit" id="unitLabel">°C</span>
+            </div>
+            <div class="sensor-chip" title="Simulated DS18B20 1-Wire digital sensor status">
+              <span class="sensor-dot"></span>
+              <span>DS18B20 · 1-Wire OK</span>
+            </div>
+          </div>
+          <div class="gauge">
+            <div id="gaugeFill" class="fill"></div>
+            <div id="markerOff" class="marker" style="background:var(--ok);left:40%" title="OFF Threshold"></div>
+            <div id="markerOn" class="marker" style="background:var(--danger);left:50%" title="ON Threshold"></div>
+          </div>
+          <div class="gauge-scale">
+            <span id="scaleMin">15 °C</span>
+            <span id="scaleMid">30 °C</span>
+            <span id="scaleMax">45 °C</span>
+          </div>
+        </div>
+
+        <!-- Fan Actuator Card -->
+        <div class="card">
+          <div class="row-between">
+            <span class="label">12V DC Fan &amp; MOSFET Stage</span>
+            <span id="fanStatePill" class="pill off">OFF</span>
+          </div>
+          <div class="fan-row">
+            <svg id="fanIcon" viewBox="0 0 100 100" width="48" height="48" aria-hidden="true">
+              <circle cx="50" cy="50" r="9" fill="var(--accent)"/>
+              <g>
+                <rect x="46" y="10" width="8" height="32" rx="4"/>
+                <rect x="46" y="10" width="8" height="32" rx="4" transform="rotate(90 50 50)"/>
+                <rect x="46" y="10" width="8" height="32" rx="4" transform="rotate(180 50 50)"/>
+                <rect x="46" y="10" width="8" height="32" rx="4" transform="rotate(270 50 50)"/>
+              </g>
+            </svg>
+            <div style="min-width:0">
+              <div class="fan-speed" id="fanSpeedText">0%</div>
+              <div class="muted" id="fanStatusText">Idle — waiting for threshold</div>
+              <div class="mosfet-badge" id="mosfetStatusText">IRLZ44N Gate: LOW (0 V)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Control Mode Card -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:8px">
+            <span class="label">Control Mode</span>
+            <span class="tag" id="modeTag">HYSTERESIS</span>
+          </div>
+          <div class="seg">
+            <button id="modeAuto" class="active">AUTO</button>
+            <button id="modeManual">MANUAL</button>
+          </div>
+
+          <div id="autoControls">
+            <div class="field">
+              <label for="onThresh">Fan ON at ≥ (°C)</label>
+              <input id="onThresh" type="number" min="16" max="44" step="0.5" value="30"/>
+            </div>
+            <div class="field">
+              <label for="offThresh">Fan OFF at ≤ (°C)</label>
+              <input id="offThresh" type="number" min="15" max="43" step="0.5" value="27"/>
+            </div>
+            <div class="muted" id="bandInfo" style="margin-top:8px">Hysteresis band = 3.0 °C</div>
+          </div>
+
+          <div id="manualControls" style="display:none">
+            <div class="field">
+              <label>Fan power</label>
+              <button id="fanToggle" class="btn tiny">Turn ON</button>
+            </div>
+            <div class="field" style="flex-direction:column;align-items:stretch;gap:6px">
+              <div class="row-between">
+                <label for="speedSlider">Manual speed (Simulation only)</label>
+                <span id="speedLabel" class="muted" style="margin:0; font-weight:700; color:var(--text)">70%</span>
+              </div>
+              <input id="speedSlider" type="range" min="0" max="100" step="5" value="70"/>
+              <div class="muted" style="font-size:11px; margin-top:0">0% turns fan OFF. Proposed hardware is ON/OFF only (no PWM).</div>
+              <div style="margin-top:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:7px 9px">
+                <div class="row-between" style="font-size:10.5px;color:var(--text-secondary);margin-bottom:4px">
+                  <span>Simulated Speed / Duty Visualiser</span>
+                  <span id="pwmDutyLabel">70%</span>
+                </div>
+                <div style="height:6px;background:var(--bg-subtle);border-radius:3px;overflow:hidden">
+                  <div id="pwmBar" style="height:100%;width:70%;background:var(--accent);border-radius:3px;transition:width 0.1s"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scenario & Simulation Controls Card -->
+        <div class="card">
+          <div class="field" style="margin-top:0">
+            <label for="scenario">Thermal Scenario</label>
+            <select id="scenario" style="width:175px">
+              <option value="warming">Warming room</option>
+              <option value="stable">Stable room</option>
+              <option value="cooling">Cooling room</option>
+              <option value="fluctuating">Fluctuating (Forced Input)</option>
+            </select>
+          </div>
+          <div class="btnrow three" style="margin-top:12px">
+            <button class="btn" id="btnHeat" title="Increase temperature by 1°C (Shortcut: H)">+1 °C</button>
+            <button class="btn" id="btnCool" title="Decrease temperature by 1°C (Shortcut: C)">−1 °C</button>
+            <button class="btn primary" id="btnPlay" title="Pause or resume simulation (Shortcut: Space)">Pause</button>
+          </div>
+          <div class="btnrow">
+            <button class="btn danger" id="btnReset" title="Reset simulation to defaults (Shortcut: R)">Reset</button>
+            <button class="btn" id="btnDemo" title="Run quick warming threshold demonstration">Demo Burst</button>
+          </div>
+          <div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <label for="noiseToggle" style="font-size:12px;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;gap:6px">
+              <input type="checkbox" id="noiseToggle" style="accent-color:var(--accent)"/>
+              Sensor jitter (±0.3 °C sim)
+            </label>
+            <span class="muted" style="font-size:11px;margin:0">Simulates reading variation</span>
+          </div>
+          <div class="kbd-bar">
+            <span>Shortcuts:</span>
+            <span><kbd>Space</kbd> Play/Pause</span>
+            <span><kbd>H</kbd> +1°C</span>
+            <span><kbd>C</kbd> −1°C</span>
+            <span><kbd>R</kbd> Reset</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Telemetry Statistics -->
+    <div class="stats">
+      <div class="stat"><div class="k">Min Temp</div><div class="v" id="statMin">26.0 °C</div></div>
+      <div class="stat"><div class="k">Max Temp</div><div class="v" id="statMax">26.0 °C</div></div>
+      <div class="stat"><div class="k">Sample Avg</div><div class="v" id="statAvg">26.0 °C</div></div>
+      <div class="stat"><div class="k">Fan ON Time</div><div class="v" id="statFanTime">00:00</div></div>
+      <div class="stat">
+        <div class="k">Energy (Est.)</div>
+        <div class="v" id="statEnergy">0.000 Wh</div>
+        <div class="sub-v" id="statCost">Est. cost: ₹0.0000</div>
+      </div>
+      <div class="stat"><div class="k">Sim Time</div><div class="v" id="statTime">00:00</div></div>
+      <div class="stat"><div class="k">Samples</div><div class="v" id="statSamples">1</div></div>
+      <div class="stat"><div class="k">Mode</div><div class="v" id="statMode">AUTO</div></div>
+      <div class="stat"><div class="k">Fan Switches</div><div class="v" id="statSwitches">0</div></div>
+      <div class="stat"><div class="k">Duty Cycle</div><div class="v" id="statDuty">0.0%</div></div>
+    </div>
+
+    <!-- Chart & Event Log -->
+    <div class="bottom-grid">
+      <div class="panel" id="chartWrap">
+        <div class="row-between">
+          <span class="label">Temperature Trend — Last 60 s <span class="tag">SIMULATED</span></span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button id="btnExportCsv" class="btn tiny" title="Download simulation history as CSV">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV
+            </button>
+            <span class="muted" id="chartLive" style="margin:0">—</span>
+          </div>
+        </div>
+        <canvas id="chart"></canvas>
+        <div class="legend">
+          <span><i style="background:var(--accent-text)"></i>Temperature</span>
+          <span><i style="background:var(--danger)"></i>ON threshold</span>
+          <span><i style="background:var(--ok)"></i>OFF threshold</span>
+          <span><i style="background:rgba(14,165,233,0.35);height:9px;border-radius:2px"></i>Fan running</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="row-between">
+          <span class="label">Event History &amp; Alert Log</span>
+          <button id="btnClearLog" class="btn tiny">Clear</button>
+        </div>
+        <div id="eventLog" class="event-log-list">
+          <div class="event-item"><span class="event-time">00:00</span><span>Simulator initialized</span><span class="event-type info">INFO</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 2: HARDWARE DESIGN ============ -->
+  <section id="tab-hardware" class="tab">
+    <div class="panel">
+      <h2>Electrical Hardware Design &amp; CO Mapping</h2>
+      <p>This section maps the proposed low-voltage student hardware design to the BEEE course outcomes (CO1–CO5) as required by the PBL rubric. The design pairs a digital 1-Wire temperature sensor with an Arduino Uno and a logic-level MOSFET switching a 12 V DC fan.</p>
+
+      <div class="note-red">
+        <strong>Safety Notice:</strong> This is a strictly <strong>low-voltage student design</strong>. Students must only work with the 5 V and 12 V DC side. The 230 V AC mains connection is handled entirely by a certified, sealed 12 V DC adapter brick. Do not open, modify, or work directly with mains wiring.
+      </div>
+
+      <h3>Key System Components</h3>
+      <div class="grid3">
+        <div class="comp-card">
+          <div class="comp-title">DS18B20 Temperature Sensor</div>
+          <span class="comp-spec">Digital 1-Wire · 3.0–5.5 V</span>
+          <p>Performs internal ADC conversion (±0.5 °C accuracy, 12-bit 0.0625 °C resolution) and sends digital temperature values over 1-Wire with a 4.7 kΩ pull-up resistor on DQ.</p>
+        </div>
+        <div class="comp-card">
+          <div class="comp-title">Arduino Uno (ATmega328P)</div>
+          <span class="comp-spec">5 V Logic Controller</span>
+          <p>Reads digital data from the DS18B20, executes hysteresis threshold comparisons (≥ 30 °C ON, ≤ 27 °C OFF), and drives the MOSFET gate with HIGH/LOW logic.</p>
+        </div>
+        <div class="comp-card">
+          <div class="comp-title">IRLZ44N Power MOSFET</div>
+          <span class="comp-spec">Logic-Level N-Channel</span>
+          <p>Acts as a low-side switch controlled by a 5 V Arduino pin via a 220 Ω gate resistor and 10 kΩ pull-down resistor to keep the fan OFF if the pin floats.</p>
+        </div>
+        <div class="comp-card">
+          <div class="comp-title">12 V DC Fan</div>
+          <span class="comp-spec">12 V · 0.20 A · 2.4 W</span>
+          <p>Standard low-voltage DC cooling load switched ON/OFF by the MOSFET. Protected by a reverse-parallel 1N4007 flyback diode across its terminals.</p>
+        </div>
+        <div class="comp-card">
+          <div class="comp-title">LM7805 Voltage Regulator</div>
+          <span class="comp-spec">12 V → 5 V Linear</span>
+          <p>Regulates the 12 V adapter rail down to 5 V for the Arduino 5V pin and DS18B20. Shares a common low-voltage ground with the 12 V fan branch.</p>
+        </div>
+        <div class="comp-card">
+          <div class="comp-title">Protection &amp; Adapter</div>
+          <span class="comp-spec">0.75 A Fuse · Sealed 12 V</span>
+          <p>Certified sealed 230 V AC to 12 V DC adapter provides galvanic isolation. A provisional 0.75 A DC fuse guards both parallel branches against short circuits.</p>
+        </div>
+      </div>
+
+      <h3>System Block Diagram</h3>
+      <div class="bd" style="justify-content: center;">
+        <div class="bd-box">230V AC Mains</div>
+        <div class="bd-arrow">→</div>
+        <div class="bd-box">12V DC Adapter<br><span style="font-size:10px;color:var(--text-muted)">(Certified &amp; Sealed)</span></div>
+        <div class="bd-arrow">→</div>
+        <div class="bd-box">0.75 A DC Fuse<br><span style="font-size:10px;color:var(--text-muted)">(Provisional)</span></div>
+      </div>
+      <div class="bd" style="justify-content: center; gap: 36px; margin-top: 12px;">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+          <div class="bd-box branch">Branch 1 (12V Power)</div>
+          <div class="bd-arrow">↓</div>
+          <div class="bd-box">IRLZ44N MOSFET Switch</div>
+          <div class="bd-arrow">↓</div>
+          <div class="bd-box">12V DC Fan + 1N4007 Diode</div>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+          <div class="bd-box branch">Branch 2 (Logic Supply)</div>
+          <div class="bd-arrow">↓</div>
+          <div class="bd-box">LM7805 Regulator (5V)</div>
+          <div class="bd-arrow">↓</div>
+          <div class="bd-box">Arduino Uno &amp; DS18B20</div>
+        </div>
+      </div>
+
+      <div class="note-blue">
+        <strong>Power distribution &amp; common ground:</strong> The 12 V adapter supplies two parallel branches after a provisional 0.75 A DC fuse at the adapter output (to be confirmed against the fan's start-up current). Branch 1 powers the 12 V fan (switched by the MOSFET). Branch 2 feeds the 7805 regulator to power the Arduino Uno and DS18B20. All components share a <strong>common low-voltage ground</strong>.
+      </div>
+
+      <div class="grid2" style="margin-top:14px">
+        <div>
+          <h3>CO1 — DC Circuit Analysis</h3>
+          <pre>Fan Load:
+  Rated Voltage V = 12 V DC
+  Rated Current I = 0.20 A
+  Power P = V × I = 12 × 0.20 = 2.4 W
+  Equivalent Operating Point R_eq = V / I = 60 Ω
+  (Operating-point ratio, not fixed motor winding R)
+
+MOSFET Gate Resistors (IRLZ44N):
+  R_gate = 220 Ω (limits gate capacitance inrush current)
+  R_pulldown = 10 kΩ (keeps fan OFF if pin floats)
+
+DS18B20 Sensor:
+  Supply = 3.0 V – 5.5 V
+  4.7 kΩ pull-up resistor on DQ 1-Wire data line</pre>
+        </div>
+        <div>
+          <h3>CO2 — AC Circuit Analysis (Illustrative)</h3>
+          <pre>Assuming 12 V DC adapter on 230 V AC, 50 Hz mains:
+
+Assumed values (NOT measured specifications):
+  Adapter efficiency ≈ 80%
+  Typical power factor (PF) ≈ 0.8
+
+Fan Load Calculation (excludes Arduino/sensor draw):
+  DC Output Power = 2.4 W
+  AC Input Power (Real) = 2.4 W / 0.8 = 3.0 W
+  Apparent Power S = P / PF = 3.0 / 0.8 = 3.75 VA
+  Estimated Input Current = S / V = 3.75 / 230 ≈ 0.016 A (16 mA)
+
+Note: Arduino Uno &amp; DS18B20 add ~50–80 mA at 5 V.
+Values are illustrative estimates, not verified measurements.</pre>
+        </div>
+      </div>
+
+      <h3>CO3 — Machines, Power Conditioning &amp; Protection</h3>
+      <ul>
+        <li><strong>Power Adapter:</strong> Certified 12 V DC external adapter converts 230 V AC to 12 V DC. The 12 V rail powers the fan; a 7805 regulator derives 5 V for the Arduino and DS18B20.</li>
+        <li><strong>Fuse:</strong> A provisional 0.75 A DC fuse is placed on the 12 V supply before both branches to protect wiring from overload or short circuit (must be verified against fan start-up current and wire capacity).</li>
+        <li><strong>Inductive Protection:</strong> A flyback diode (1N4007) is placed across the 12 V fan terminals to clamp inductive voltage spikes when the fan switches OFF (choice depends on specific motor construction).</li>
+        <li><strong>Isolation:</strong> The sealed 12 V adapter provides galvanic isolation from the 230 V mains, keeping all student wiring at low-voltage DC.</li>
+      </ul>
+
+      <h3>CO4 — Semiconductor &amp; Analog Circuits</h3>
+      <ul>
+        <li><strong>MOSFET (IRLZ44N):</strong> Logic-level N-channel MOSFET used as a low-side switch. A 5 V gate signal from the Arduino switches the 12 V / 0.20 A fan load.</li>
+        <li><strong>Flyback Diode (1N4007):</strong> Reverse-parallel across the DC fan to protect the MOSFET from inductive spikes.</li>
+        <li><strong>5V Regulator (7805):</strong> Linear regulator providing stable 5 V. <strong>Thermal note:</strong> Dissipates P = (12 V − 5 V) × I_load ≈ 0.56 W at 80 mA; a small heatsink may be needed depending on ambient temperature. <em>Connection note:</em> Feed regulated 5 V into the Arduino's <strong>5V pin</strong>, not VIN, and verify wiring with your project instructor.</li>
+      </ul>
+
+      <h3>CO5 — Sensors, Actuators &amp; Data Conversion</h3>
+      <ul>
+        <li><strong>DS18B20 Sensor:</strong> Digital 1-Wire temperature sensor. Measures temperature internally and transmits digital data over 1-Wire—no Arduino ADC sampling is required. Requires a 4.7 kΩ pull-up resistor on DQ.</li>
+        <li><strong>Actuator:</strong> The MOSFET switches the 12 V DC fan ON/OFF based on the Arduino's HIGH/LOW digital control signal.</li>
+      </ul>
+
+      <h3>Component Selection Summary</h3>
+      <div class="tscroll">
+        <table>
+          <thead><tr><th>Component</th><th>Selected Specification</th><th>Engineering Reason</th></tr></thead>
+          <tbody>
+            <tr><td>Temperature Sensor</td><td>DS18B20 (Digital 1-Wire)</td><td>Accurate digital output (±0.5 °C), no external ADC needed, simple interface.</td></tr>
+            <tr><td>Controller</td><td>Arduino Uno (ATmega328P)</td><td>Reads digital sensor and outputs 5 V logic-level gate signal.</td></tr>
+            <tr><td>Driver</td><td>IRLZ44N MOSFET</td><td>Efficient low-voltage switching with logic-level gate threshold.</td></tr>
+            <tr><td>Power Supply</td><td>12 V DC Adapter + LM7805</td><td>Provides 12 V for fan and regulated 5 V for Arduino (5V pin) and sensor.</td></tr>
+            <tr><td>Protection</td><td>0.75 A DC fuse + 1N4007 diode</td><td>Overcurrent protection and inductive spike clamping (verify datasheet ratings).</td></tr>
+            <tr><td>Actuator</td><td>12 V DC Fan (2.4 W)</td><td>Standard low-voltage cooling load for the target application.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 3: THERMAL CALCULATIONS ============ -->
+  <section id="tab-calc" class="tab">
+    <div class="grid2">
+      <div class="panel">
+        <h2>Thermal Model &amp; Equations</h2>
+        <p>Each simulation control tick lasts <code>Δt = 0.2 s</code>. The simulated room temperature updates according to:</p>
+        <pre>ΔT = ( H − C ) × Δt
+
+H = heating rate (scenario)
+  = +0.25 °C/s (warming)
+  = −0.15 °C/s (cooling)
+  =  0.00 °C/s (stable)
+  = Overridden in "Fluctuating" test
+
+C = fan cooling rate
+  = 0.40 °C/s × (fanSpeed / 100)
+  [SIMULATION ASSUMPTION — not thermodynamic physics]
+
+T ← clamp(T + ΔT, 15 °C, 45 °C)</pre>
+        <div class="note">This is a deliberately simplified educational teaching model. It is <strong>not</strong> a thermodynamic simulation of a real room and must not be presented as measured data.</div>
+
+        <h2>Control Logic (Display-Rounded)</h2>
+        <p>To keep the UI and control logic strictly consistent, threshold checks operate on the rounded 1-decimal display value (real hardware compares the raw DS18B20 12-bit reading at 0.0625 °C resolution).</p>
+        <pre>display_T = Round(T, 1)
+
+IF display_T ≥ ON_threshold THEN
+    fan = ON
+ELSE IF display_T ≤ OFF_threshold THEN
+    fan = OFF
+ELSE
+    fan = previous fan state
+END IF</pre>
+
+        <h2>Hysteresis Band</h2>
+        <pre>band = ON_threshold − OFF_threshold
+Default: 30.0 − 27.0 = 3.0 °C</pre>
+        <p>A wider band reduces switching frequency (fewer fan switches) at the cost of a larger temperature swing. A narrower band tracks the setpoint more tightly but increases switching stress.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Live Telemetry Values</h2>
+        <div class="tscroll">
+          <table>
+            <thead><tr><th>Quantity</th><th>Live Value</th></tr></thead>
+            <tbody>
+              <tr><td>Simulated temperature</td><td id="calcTemp">26.0 °C</td></tr>
+              <tr><td>ON threshold</td><td id="calcOn">30.0 °C</td></tr>
+              <tr><td>OFF threshold</td><td id="calcOff">27.0 °C</td></tr>
+              <tr><td>Hysteresis band</td><td id="calcBand">3.0 °C</td></tr>
+              <tr><td>Fan state</td><td id="calcFan">OFF</td></tr>
+              <tr><td>Fan speed (sim)</td><td id="calcSpeed">0 %</td></tr>
+              <tr><td>Fan ON duration</td><td id="calcOnTime">0.0 s</td></tr>
+              <tr><td>Estimated fan power</td><td id="calcPower">0.0 W</td></tr>
+              <tr><td>Energy consumed</td><td id="calcEnergy">0.000 Wh</td></tr>
+              <tr><td>Est. electricity cost (@ ₹8/kWh)</td><td id="calcCost">₹0.0000</td></tr>
+              <tr><td>Total sim time</td><td id="calcSimTime">0.0 s</td></tr>
+              <tr><td>Duty cycle</td><td id="calcDuty">0 %</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Energy &amp; Cost Estimation</h2>
+        <pre>P(t) = 2.4 W × (speed / 100)
+E    = Σ P(t) × Δt / 3600   [Wh]
+Cost = (E / 1000) × ₹8.00   [Illustrative tariff]
+Duty = (fan ON time / total sim time) × 100 %</pre>
+
+        <div class="note">
+          <strong>Simulation assumption:</strong> Fan power scales linearly with the manual speed slider in simulation only. In the proposed hardware, the fan is strictly ON (100%) or OFF (0%) — no PWM is used.
+        </div>
+        <p><strong>Discrete accumulation:</strong> Fan ON time and energy are accumulated per 200 ms tick. Totals are discrete estimates, not continuous integrals.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 4: LEARN ============ -->
+  <section id="tab-learn" class="tab">
+    <div class="grid2">
+      <div class="panel">
+        <h2>1 · Operating Principle</h2>
+        <p>The DS18B20 digital sensor continuously measures room temperature and sends digital readings to the Arduino Uno over 1-Wire. The controller compares the reading against separate ON and OFF thresholds and drives an IRLZ44N MOSFET switch. The gap between thresholds creates <strong>hysteresis</strong>, preventing rapid on/off chattering near a single setpoint.</p>
+
+        <h2>2 · Control Flowchart</h2>
+        <div class="flow">
+          <div class="fbox">Read Temperature T (DS18B20)</div>
+          <div class="farrow">↓</div>
+          <div class="fbox dec">Mode == AUTO ?</div>
+          <div class="farrow">↓ Yes</div>
+          <div class="fbox dec">T ≥ ON Threshold (30 °C) ?</div>
+          <div class="farrow">↓ No &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↓ Yes → Fan ON (100%)</div>
+          <div class="fbox dec">T ≤ OFF Threshold (27 °C) ?</div>
+          <div class="farrow">↓ No &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↓ Yes → Fan OFF (0%)</div>
+          <div class="fbox">Retain Previous State (Hysteresis)</div>
+        </div>
+
+        <h2>3 · Software Architecture</h2>
+        <ul>
+          <li><strong>UI Layer:</strong> Responsive HTML/CSS engineering dashboard with dark/light theming and accessibility.</li>
+          <li><strong>3D Visualization Layer:</strong> Three.js room, ceiling fan, sensor LED, and bench circuit with automatic 2D fallback.</li>
+          <li><strong>Control Layer:</strong> 200 ms simulation tick, thermal model, hysteresis state machine, and switch counter.</li>
+          <li><strong>Data Layer:</strong> Rolling 300-point buffer, live statistics, energy/cost estimator, Canvas 2D chart, and CSV export.</li>
+        </ul>
+
+        <h2>4 · Limitations</h2>
+        <ul>
+          <li>The thermal model is simplified and not calibrated to a physical room.</li>
+          <li>Energy and cost figures rely on stated assumptions, not lab measurements.</li>
+          <li>No physical hardware prototype was constructed or tested.</li>
+          <li>The 3D bench circuit is illustrative and not a verified PCB/wiring schematic.</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h2>5 · Control Algorithm Pseudocode</h2>
+        <pre>START
+  ON_TH  ← 30.0 °C
+  OFF_TH ← 27.0 °C
+  T ← 26.0, fan ← OFF
+
+  LOOP every 200 ms while running:
+    T ← thermalModel(T, fan, speed, scenario)
+    display_T ← Round(T, 1)
+
+    IF fan = ON THEN
+      fanOnTime += Δt
+      energy += 2.4W × (speed/100) × Δt / 3600
+    END IF
+
+    IF mode = AUTO THEN
+      IF display_T ≥ ON_TH THEN
+        fan ← ON
+      ELSE IF display_T ≤ OFF_TH THEN
+        fan ← OFF
+      ELSE
+        fan ← previous fan state
+      END IF
+      speed ← (fan = ON) ? 100 : 0
+    ELSE
+      speed ← (fan = ON) ? manualSpeed : 0
+    END IF
+
+    log stats, switch count &amp; chart sample
+    render dashboard, chart, 3D fan &amp; MOSFET LED
+  END LOOP
+END</pre>
+
+        <h2>6 · Future Scope</h2>
+        <ul>
+          <li>Add true hardware PWM on an Arduino pin to modulate MOSFET duty cycle for variable fan speed.</li>
+          <li>Integrate ESP32 with MQTT/Wi-Fi telemetry for remote cloud monitoring.</li>
+          <li>Add PIR occupancy sensing to disable the fan automatically in unoccupied rooms.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 5: VIVA PREP ============ -->
+  <section id="tab-viva" class="tab">
+    <div class="panel">
+      <h2>Viva Voce Questions &amp; Concise Answers</h2>
+      <details><summary>1. What is the objective of this project?</summary>
+        <p>To monitor room temperature continuously and control a 12 V DC fan automatically using threshold-based logic, demonstrating sensing, conditional control, hysteresis, and telemetry visualization in one system.</p></details>
+
+      <details><summary>2. What is hysteresis and why is it used here?</summary>
+        <p>Hysteresis is a deliberate dead band between the switch-ON (30 °C) and switch-OFF (27 °C) thresholds. Between 27 °C and 30 °C, the previous fan state is retained so small temperature fluctuations cannot cause rapid on/off cycling.</p></details>
+
+      <details><summary>3. What happens if you use a single threshold instead of two?</summary>
+        <p>The fan would chatter—toggling ON and OFF repeatedly whenever temperature crosses that single value by a fraction of a degree—causing mechanical wear and electrical switching noise.</p></details>
+
+      <details><summary>4. How does the 3D circuit work?</summary>
+        <p>It is a Three.js visualization of an Arduino Uno connected to a DS18B20 sensor and an IRLZ44N MOSFET module. The red status LED on the MOSFET board lights up dynamically when the control logic outputs HIGH (Fan ON). It is an illustrative arrangement, not a verified wiring schematic.</p></details>
+
+      <details><summary>5. Which temperature sensor is selected and why?</summary>
+        <p>The <strong>DS18B20</strong>, a digital 1-Wire sensor with ±0.5 °C accuracy. It performs analog-to-digital conversion internally and transmits digital temperature data over 1-Wire—no Arduino ADC sampling is required.</p></details>
+
+      <details><summary>6. How does a 5 V microcontroller drive a 12 V DC fan?</summary>
+        <p>Through an <strong>IRLZ44N</strong> logic-level N-channel MOSFET acting as a low-side switch. A 5 V Arduino gate signal allows current to flow from the 12 V supply through the fan to common ground, with a 1N4007 flyback diode across the fan to clamp inductive spikes.</p></details>
+
+      <details><summary>7. What is the temperature update equation in the simulator?</summary>
+        <p><code>ΔT = (H − C) × Δt</code>, where H is the scenario heating rate and C = 0.40 °C/s × (speed/100). The result is clamped to 15–45 °C.</p></details>
+
+      <details><summary>8. How are energy consumption and cost estimated?</summary>
+        <p><code>P = 2.4 W × (speed/100)</code> and <code>E = Σ P·Δt / 3600</code> Wh, using the 12 V × 0.20 A fan rating. Cost is estimated at an illustrative ₹8/kWh tariff. Linear power-vs-speed scaling is a simulator assumption.</p></details>
+
+      <details><summary>9. Is this a physical hardware prototype or a software simulator?</summary>
+        <p>It is a <strong>software simulation</strong> of a proposed hardware concept. All readings, charts, and 3D animations are generated by the software model and labelled "SIMULATED DATA". No physical hardware was built.</p></details>
+
+      <details><summary>10. What are real-world applications of this system?</summary>
+        <p>Smart home ventilation, server-rack thermal protection, greenhouse climate control, poultry sheds, industrial control-panel cooling, and automotive radiator fan control.</p></details>
+    </div>
+  </section>
+
+  <!-- ============ TAB 6: TEST CASES ============ -->
+  <section id="tab-tests" class="tab">
+    <div class="panel">
+      <h2>Simulated Test Cases</h2>
+      <div class="note">These are <strong>expected behaviours derived from the control design</strong>. Click <strong>Load</strong> to configure the simulator with any scenario and observe the live response. No physical measurement is claimed.</div>
+      <div class="tscroll">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Scenario</th><th>Initial State</th><th>Expected Fan Behaviour</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td><td>Low temperature</td>
+              <td>T = 24.0 °C, ON 30 / OFF 27, stable, AUTO, fan OFF</td>
+              <td>Fan stays OFF; temperature remains below OFF threshold.</td>
+              <td><button class="btn tiny" data-test="low">Load</button></td>
+            </tr>
+            <tr>
+              <td>2</td><td>Rising temperature</td>
+              <td>T = 29.0 °C, ON 30 / OFF 27, warming, AUTO, fan OFF</td>
+              <td>Temperature rises; at T ≥ 30.0 °C the fan switches ON automatically.</td>
+              <td><button class="btn tiny" data-test="rising">Load</button></td>
+            </tr>
+            <tr>
+              <td>3</td><td>Hysteresis band</td>
+              <td>T = 28.5 °C, ON 30 / OFF 27, stable, AUTO, fan ON</td>
+              <td>Fan stays ON until ≤ 27.0 °C. Running fan cools the room to 27.0 °C and switches OFF after ~4 s.</td>
+              <td><button class="btn tiny" data-test="band">Load</button></td>
+            </tr>
+            <tr>
+              <td>4</td><td>Falling temperature</td>
+              <td>T = 27.1 °C, ON 30 / OFF 27, cooling, AUTO, fan ON</td>
+              <td>At net cooling rate −0.55 °C/s (−0.11 °C/tick), it crosses 27.0 °C on the first tick and switches OFF.</td>
+              <td><button class="btn tiny" data-test="falling">Load</button></td>
+            </tr>
+            <tr>
+              <td>5</td><td>Fluctuation test</td>
+              <td>T forced 25.0–33.5 °C (sine wave), ON 30 / OFF 27, AUTO</td>
+              <td>Fan cooling bypassed to isolate logic. Switches ON at ≥ 30.0 °C, holds through mid-band, switches OFF at ≤ 27.0 °C.</td>
+              <td><button class="btn tiny" data-test="fluct">Load</button></td>
+            </tr>
+            <tr>
+              <td>6</td><td>Manual override</td>
+              <td>T = 26.0 °C, ON 30 / OFF 27, stable, MANUAL, fan ON at 60%</td>
+              <td>Fan runs at 60% regardless of temperature. Moving speed slider to 0% turns fan OFF.</td>
+              <td><button class="btn tiny" data-test="manual">Load</button></td>
+            </tr>
+            <tr>
+              <td>7</td><td>Overheat warning</td>
+              <td>T = 39.0 °C, ON 30 / OFF 27, stable, AUTO, fan OFF</td>
+              <td>Fan switches ON at 100%, overheat alert badge and toast appear.</td>
+              <td><button class="btn tiny" data-test="hot">Load</button></td>
+            </tr>
+            <tr>
+              <td>8</td><td>Reset</td>
+              <td>Any state → Reset</td>
+              <td>Restores defaults (26.0 °C, AUTO, 30/27), clears switch counter, stats, and chart history.</td>
+              <td><button class="btn tiny" data-test="reset">Load</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div id="printReport" aria-hidden="true"></div>
+
+  <footer>G19 · Temperature Monitoring &amp; Fan-Control System · All readings are SIMULATED DATA</footer>
+</div>
+
+<div id="toasts"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+const CONFIG = {
+  tickMs: 200,
+  warmingRate: +0.25,
+  coolingRate: -0.15,
+  fanCoolRate:  0.40,
+  minTemp: 15,
+  maxTemp: 45,
+  fanPowerW: 2.4,
+  costPerKwh: 8.0,
+  chartPoints: 300,
+  chartWindowS: 60
+};
+const GAUGE_MIN = 15, GAUGE_MAX = 45;
+
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const fmtTime = s => {
+  s = Math.max(0, Math.floor(s));
+  return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+};
+
+const state = {
+  temp: 26, mode: 'auto', fanOn: false, fanSpeed: 0, manualSpeed: 70,
+  onThreshold: 30, offThreshold: 27, scenario: 'warming', running: true,
+  simTime: 0, lastStatsSampleTime: 0, fanOnTime: 0, energyWh: 0, minTemp: 26, maxTemp: 26,
+  tempSum: 0, tempSamples: 0, history: [], overheatWarned: false, fanSwitches: 0,
+  unit: 'C', noiseEnabled: false, eventLogs: [], theme: 'dark'
+};
+
+function cToF(c) { return (c * 9 / 5) + 32; }
+function formatTemp(valC, withUnit = true) {
+  if (state.unit === 'F') {
+    return cToF(valC).toFixed(1) + (withUnit ? ' °F' : '');
+  }
+  return valC.toFixed(1) + (withUnit ? ' °C' : '');
+}
+
+function logEvent(msg, type = 'info') {
+  const timeStr = fmtTime(state.simTime);
+  state.eventLogs.unshift({ time: timeStr, msg, type });
+  if (state.eventLogs.length > 50) state.eventLogs.pop();
+  const container = $('eventLog');
+  if (container) {
+    const item = document.createElement('div');
+    item.className = 'event-item';
+    const tSpan = document.createElement('span');
+    tSpan.className = 'event-time';
+    tSpan.textContent = timeStr;
+    const mSpan = document.createElement('span');
+    mSpan.textContent = msg;
+    const tySpan = document.createElement('span');
+    tySpan.className = 'event-type ' + type;
+    tySpan.textContent = type.toUpperCase();
+    item.append(tSpan, mSpan, tySpan);
+    container.insertBefore(item, container.firstChild);
+    while (container.children.length > 50) {
+      container.removeChild(container.lastChild);
+    }
+  }
+}
+
+function toast(msg, kind){
+  const el = document.createElement('div');
+  el.className = 'toast';
+  if(kind === 'warn') el.style.borderLeftColor = 'var(--danger)';
+  if(kind === 'ok')   el.style.borderLeftColor = 'var(--ok)';
+  el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(()=>{
+    el.style.transition = 'opacity .25s, transform .25s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(6px)';
+    setTimeout(()=>el.remove(), 260);
+  }, 3400);
+}
+
+function setFanState(newOn, count) {
+  if (state.fanOn === newOn) return;
+  state.fanOn = newOn;
+  if (count) {
+    state.fanSwitches++;
+    logEvent(newOn ? `Fan turned ON (${state.mode === 'auto' ? 100 : state.manualSpeed}%)` : 'Fan turned OFF', newOn ? 'ok' : 'info');
+  }
+}
+
+function evaluateControl(showToasts = false, suppressCount = false) {
+  const controlT = Math.round(state.temp * 10) / 10;
+
+  if(controlT >= 38 && !state.overheatWarned){
+    state.overheatWarned = true;
+    toast('Overheat warning — temperature above 38 °C', 'warn');
+    logEvent(`Overheat alert at ${formatTemp(controlT)}`, 'warn');
+  }
+  if(controlT < 36) state.overheatWarned = false;
+
+  if(state.mode === 'auto'){
+    const wasOn = state.fanOn;
+    if(controlT >= state.onThreshold)       setFanState(true,  !suppressCount);
+    else if(controlT <= state.offThreshold) setFanState(false, !suppressCount);
+
+    state.fanSpeed = state.fanOn ? 100 : 0;
+
+    if(showToasts) {
+      if(!wasOn && state.fanOn) toast(formatTemp(controlT) + ' ≥ ON threshold → Fan ON (AUTO)');
+      if(wasOn && !state.fanOn) toast(formatTemp(controlT) + ' ≤ OFF threshold → Fan OFF (AUTO)', 'ok');
+    }
+  } else {
+    state.fanSpeed = state.fanOn ? state.manualSpeed : 0;
+  }
+}
+
+function recordChartOnly() {
+  const entry = { t: state.simTime, temp: state.temp, on: state.fanOn, spd: state.fanSpeed };
+  const last = state.history[state.history.length - 1];
+  if (last && last.t === state.simTime) {
+    state.history[state.history.length - 1] = entry;
+    return;
+  }
+  state.history.push(entry);
+  while (state.history.length > CONFIG.chartPoints) {
+    state.history.shift();
+  }
+}
+
+function recordCurrentSample() {
+  if (state.simTime > state.lastStatsSampleTime) {
+    state.tempSum += state.temp;
+    state.tempSamples++;
+    state.minTemp = Math.min(state.minTemp, state.temp);
+    state.maxTemp = Math.max(state.maxTemp, state.temp);
+    state.lastStatsSampleTime = state.simTime;
+  }
+  recordChartOnly();
+}
+
+function tick(){
+  if(!state.running) return;
+  const dt = CONFIG.tickMs / 1000;
+
+  state.simTime += dt;
+  if (state.fanOn) {
+    state.fanOnTime += dt;
+    state.energyWh += CONFIG.fanPowerW * (state.fanSpeed / 100) * dt / 3600;
+  }
+
+  if (state.scenario === 'fluctuating') {
+    state.temp = 29.25 + 4.25 * Math.sin(state.simTime * 0.8);
+  } else {
+    let dT = 0;
+    if (state.scenario === 'warming')      dT += CONFIG.warmingRate;
+    else if (state.scenario === 'cooling') dT += CONFIG.coolingRate;
+    if (state.fanOn) dT -= CONFIG.fanCoolRate * (state.fanSpeed / 100);
+    state.temp = clamp(state.temp + dT * dt, CONFIG.minTemp, CONFIG.maxTemp);
+  }
+
+  if (state.noiseEnabled) {
+    const jitter = (Math.random() - 0.5) * 0.6; /* ±0.3 °C random bounded variation */
+    state.temp = clamp(state.temp + jitter, CONFIG.minTemp, CONFIG.maxTemp);
+  }
+
+  evaluateControl(true);
+  recordCurrentSample();
+  render();
+  drawChart();
+}
+
+const el = {};
+function cacheEls(){
+  ['tempValue','tempStateLabel','gaugeFill','markerOff','markerOn','scaleMin','scaleMid','scaleMax',
+   'fanStatePill','fanSpeedText','fanStatusText','mosfetStatusText','fanIcon','modeTag',
+   'onThresh','offThresh','bandInfo','speedSlider','speedLabel','fanToggle',
+   'modeAuto','modeManual','autoControls','manualControls','statMin','statMax','statAvg',
+   'statFanTime','statEnergy','statCost','statTime','statSamples','statMode','statSwitches','statDuty',
+   'chartLive','calcTemp','calcOn','calcOff','calcBand','calcFan','calcSpeed','calcOnTime',
+   'calcPower','calcEnergy','calcCost','calcSimTime','calcDuty','unitLabel','noiseToggle',
+   'pwmDutyLabel','pwmBar','eventLog','fbLed','themeLabel'].forEach(id => el[id] = $(id));
+}
+
+function render(){
+  const t = state.temp;
+  const displayT = Math.round(t * 10) / 10;
+
+  let cls = 'ok', label = 'NORMAL';
+  if(displayT >= 38) { cls = 'overheat'; label = 'OVERHEAT'; }
+  else if(displayT >= state.onThreshold) { cls = 'hot'; label = 'HIGH'; }
+  else if(displayT > state.offThreshold) { cls = 'warm'; label = 'WARM'; }
+
+  el.tempValue.textContent = (state.unit === 'F' ? cToF(displayT).toFixed(1) : displayT.toFixed(1));
+  if (el.unitLabel) el.unitLabel.textContent = '°' + state.unit;
+  el.tempValue.className = 'temp-value ' + (cls === 'overheat' ? 'hot' : cls === 'ok' ? '' : cls);
+  el.tempStateLabel.textContent = label;
+  el.tempStateLabel.className = 'pill ' + cls;
+
+  if (el.scaleMin && el.scaleMid && el.scaleMax) {
+    el.scaleMin.textContent = state.unit === 'F' ? cToF(15).toFixed(0) + ' °F' : '15 °C';
+    el.scaleMid.textContent = state.unit === 'F' ? cToF(30).toFixed(0) + ' °F' : '30 °C';
+    el.scaleMax.textContent = state.unit === 'F' ? cToF(45).toFixed(0) + ' °F' : '45 °C';
+  }
+
+  el.gaugeFill.style.width = ((t - GAUGE_MIN) / (GAUGE_MAX - GAUGE_MIN) * 100) + '%';
+  el.markerOff.style.left = ((state.offThreshold - GAUGE_MIN) / (GAUGE_MAX - GAUGE_MIN) * 100) + '%';
+  el.markerOn.style.left  = ((state.onThreshold  - GAUGE_MIN) / (GAUGE_MAX - GAUGE_MIN) * 100) + '%';
+
+  el.fanStatePill.textContent = state.fanOn ? 'ON' : 'OFF';
+  el.fanStatePill.className = 'pill ' + (state.fanOn ? 'on' : 'off');
+  el.fanSpeedText.textContent = state.fanSpeed + '%';
+  el.fanIcon.classList.toggle('on', state.fanOn);
+
+  if (el.mosfetStatusText) {
+    if (state.mode === 'auto') {
+      el.mosfetStatusText.textContent = state.fanOn ? 'IRLZ44N Gate: HIGH (5 V · ON)' : 'IRLZ44N Gate: LOW (0 V · OFF)';
+    } else {
+      el.mosfetStatusText.textContent = state.fanOn ? `Sim Speed: ${state.fanSpeed}% (Manual Override)` : 'Manual Override: OFF';
+    }
+  }
+
+  if (el.modeTag) {
+    el.modeTag.textContent = state.mode === 'auto' ? 'HYSTERESIS' : 'OVERRIDE';
+  }
+
+  if (el.pwmDutyLabel && el.pwmBar) {
+    const duty = state.fanOn ? state.fanSpeed : 0;
+    el.pwmDutyLabel.textContent = `${duty}% (Simulation only)`;
+    el.pwmBar.style.width = `${duty}%`;
+  }
+
+  if(state.mode === 'manual'){
+    el.fanStatusText.textContent = state.fanOn ? 'Manual mode — user-set speed (sim)' : 'Manual mode — switched OFF';
+  } else {
+    el.fanStatusText.textContent = state.fanOn ? 'Auto mode — above ON threshold'
+      : (displayT > state.offThreshold ? 'Auto mode — in hysteresis band, state retained' : 'Auto mode — below OFF threshold');
+  }
+
+  const dutyPct = state.simTime > 0 ? (state.fanOnTime / state.simTime * 100) : 0;
+  const estCost = (state.energyWh / 1000) * CONFIG.costPerKwh;
+
+  el.statMin.textContent = formatTemp(state.minTemp);
+  el.statMax.textContent = formatTemp(state.maxTemp);
+  el.statAvg.textContent = formatTemp(state.tempSamples ? state.tempSum / state.tempSamples : t);
+  el.statFanTime.textContent = fmtTime(state.fanOnTime);
+  el.statEnergy.textContent = state.energyWh.toFixed(3) + ' Wh';
+  if (el.statCost) el.statCost.textContent = 'Est. cost: ₹' + estCost.toFixed(4);
+  el.statTime.textContent = fmtTime(state.simTime);
+  el.statSamples.textContent = state.tempSamples;
+  el.statMode.textContent = state.mode.toUpperCase();
+  el.statSwitches.textContent = state.fanSwitches;
+  if (el.statDuty) el.statDuty.textContent = dutyPct.toFixed(1) + '%';
+
+  el.chartLive.textContent = 'T = ' + formatTemp(displayT) + ' · Fan ' + (state.fanOn ? state.fanSpeed + '%' : 'OFF');
+
+  if(el.calcTemp){
+    el.calcTemp.textContent = formatTemp(displayT);
+    el.calcOn.textContent = formatTemp(state.onThreshold);
+    el.calcOff.textContent = formatTemp(state.offThreshold);
+    const bandC = state.onThreshold - state.offThreshold;
+    el.calcBand.textContent = state.unit === 'F' ? (bandC * 1.8).toFixed(1) + ' °F' : bandC.toFixed(1) + ' °C';
+    el.calcFan.textContent = state.fanOn ? 'ON' : 'OFF';
+    el.calcSpeed.textContent = state.fanSpeed + ' %';
+    el.calcOnTime.textContent = state.fanOnTime.toFixed(1) + ' s';
+    el.calcPower.textContent = (CONFIG.fanPowerW * state.fanSpeed / 100).toFixed(1) + ' W';
+    el.calcEnergy.textContent = state.energyWh.toFixed(3) + ' Wh';
+    if (el.calcCost) el.calcCost.textContent = '₹' + estCost.toFixed(4);
+    el.calcSimTime.textContent = state.simTime.toFixed(1) + ' s';
+    el.calcDuty.textContent = dutyPct.toFixed(1) + ' %';
+  }
+
+  const band = state.onThreshold - state.offThreshold;
+  el.bandInfo.textContent = 'Hysteresis band = ' + (state.unit === 'F' ? (band * 1.8).toFixed(1) + ' °F' : band.toFixed(1) + ' °C');
+
+  if (el.fbLed) {
+    el.fbLed.style.background = displayT >= state.onThreshold ? '#ef4444' : (displayT > state.offThreshold ? '#f59e0b' : '#10b981');
+  }
+
+  if(ledMat){
+    const targetHex = getTempColorHex(displayT);
+    targetColorTmp.setHex(targetHex);
+    ledMat.color.lerp(targetColorTmp, 0.35);
+    ledMat.emissive.lerp(targetColorTmp, 0.35);
+  }
+  if(roomGlowMat){
+    const stripHex = displayT >= 38 ? 0xef4444 : getTempColorHex(displayT);
+    targetColorTmp.setHex(stripHex);
+    roomGlowMat.color.lerp(targetColorTmp, 0.25);
+    roomGlowMat.emissive.lerp(targetColorTmp, 0.25);
+  }
+  if(roomPointLight){
+    const ambHex = displayT >= state.onThreshold ? 0xfca5a5 : (displayT > state.offThreshold ? 0xfcd34d : 0x7dd3fc);
+    targetColorTmp.setHex(ambHex);
+    roomPointLight.color.lerp(targetColorTmp, 0.18);
+  }
+  if(windowGlassMat){
+    const winHex = displayT >= state.onThreshold ? 0x7f1d1d : (displayT > state.offThreshold ? 0x78350f : 0x1e40af);
+    targetColorTmp.setHex(winHex);
+    windowGlassMat.emissive.lerp(targetColorTmp, 0.15);
+  }
+  if(accentRingMat){
+    const ringHex = state.fanOn ? 0x38bdf8 : 0x475569;
+    targetColorTmp.setHex(ringHex);
+    accentRingMat.color.lerp(targetColorTmp, 0.25);
+    accentRingMat.emissive.lerp(targetColorTmp, 0.25);
+    accentRingMat.emissiveIntensity = state.fanOn ? 0.55 : 0.05;
+  }
+  if(relayLedMat){
+    relayLedMat.emissiveIntensity = state.fanOn ? 2.2 : 0.1;
+    relayLedMat.color.setHex(state.fanOn ? 0xef4444 : 0x442222);
+  }
+  if(relayPointLight){
+    relayPointLight.intensity = state.fanOn ? 0.9 : 0;
+  }
+
+  updateSensorDisplay(displayT);
+  updateInspectCard();
+}
+
+let chartCtx = null;
+function drawChart(){
+  const c = $('chart');
+  if(!c) return;
+  const rect = c.getBoundingClientRect();
+  const W = rect.width, H = rect.height;
+  if(W < 20 || H < 20) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if(c.width !== Math.round(W*dpr) || c.height !== Math.round(H*dpr)){
+    c.width = Math.round(W*dpr); c.height = Math.round(H*dpr);
+  }
+
+  if(!chartCtx) {
+    chartCtx = c.getContext('2d');
+    if(!chartCtx) return;
+  }
+
+  const cs = getComputedStyle(document.documentElement);
+  const gridCol = cs.getPropertyValue('--chart-grid').trim() || 'rgba(255,255,255,0.06)';
+  const axisCol = cs.getPropertyValue('--chart-axis').trim() || '#6e809b';
+  const accentCol = cs.getPropertyValue('--accent-text').trim() || '#38bdf8';
+  const dangerCol = cs.getPropertyValue('--danger').trim() || '#ef4444';
+  const okCol = cs.getPropertyValue('--ok').trim() || '#10b981';
+
+  const ctx = chartCtx;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+
+  const pad = { l: 44, r: 12, t: 14, b: 24 };
+  const x0 = pad.l, x1 = W - pad.r, y0 = pad.t, y1 = H - pad.b;
+
+  const tEnd = Math.max(state.simTime, 0.1);
+  const tStart = Math.max(0, tEnd - CONFIG.chartWindowS);
+
+  let lo = Math.min(24, state.offThreshold - 3, state.minTemp - 1);
+  let hi = Math.max(34, state.onThreshold + 3, state.maxTemp + 1);
+
+  const X = t => x0 + (t - tStart) / Math.max(tEnd - tStart, 0.1) * (x1 - x0);
+  const Y = T => y1 - (T - lo) / (hi - lo) * (y1 - y0);
+
+  // Shaded Fan ON intervals
+  ctx.fillStyle = 'rgba(14,165,233,0.12)';
+  for(let i=0; i<state.history.length-1; i++){
+    const a = state.history[i], b = state.history[i+1];
+    if(a.on) ctx.fillRect(X(a.t), y0, Math.max(1, X(b.t)-X(a.t)), y1-y0);
+  }
+
+  // Grid lines & Y-axis labels (converted cleanly if in °F)
+  ctx.strokeStyle = gridCol; ctx.lineWidth = 1;
+  ctx.fillStyle = axisCol; ctx.font = '10.5px ui-sans-serif, system-ui'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  const step = (hi - lo) > 20 ? 10 : 5;
+  for(let v = Math.ceil(lo/step)*step; v <= hi; v += step){
+    const y = Y(v);
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    const labelVal = state.unit === 'F' ? cToF(v).toFixed(0) + '°F' : v + '°C';
+    ctx.fillText(labelVal, x0 - 6, y);
+  }
+
+  function thresholdLine(value, color, prefix){
+    const y = Y(value);
+    if(y < y0 || y > y1) return;
+    ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText(prefix + ' ' + formatTemp(value), x0 + 6, y - 3);
+  }
+  thresholdLine(state.onThreshold, dangerCol, 'ON');
+  thresholdLine(state.offThreshold, okCol, 'OFF');
+
+  ctx.strokeStyle = gridCol; ctx.beginPath(); ctx.moveTo(x0, y1); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.fillStyle = axisCol; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+
+  const timeSpan = tEnd - tStart;
+  for(let i=0; i<=3; i++){
+    const t = tStart + (timeSpan / 3) * i;
+    const relativeTime = t - tEnd;
+    ctx.fillText(Math.abs(relativeTime) < 0.1 ? 'now' : relativeTime.toFixed(0) + 's', X(t), y1 + 6);
+  }
+
+  if(state.history.length > 1){
+    ctx.beginPath();
+    let started = false;
+    for(const p of state.history){
+      if(p.t < tStart) continue;
+      const px = X(p.t), py = Y(p.temp);
+      if(!started){ ctx.moveTo(px, py); started = true; }
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = accentCol; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.stroke();
+
+    const last = state.history[state.history.length - 1];
+    if(last && last.t >= tStart){
+      ctx.beginPath(); ctx.arc(X(last.t), Y(last.temp), 4, 0, Math.PI*2); ctx.fillStyle = accentCol; ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+  }
+}
+
+let renderer=null, scene=null, camera=null, fanRotor=null, ledMat=null, relayLedMat=null;
+let roomGlowMat=null, relayPointLight=null, accentRingMat=null, roomPointLight=null, windowGlassMat=null;
+let airflowPoints=null, airflowMeta=null;
+let sensorCanvas=null, sensorCtx=null, sensorTex=null, lastSensorDrawKey='';
+let floorTex=null, airflowTex=null, circuitLabelTex=null, plaqueTex=null;
+let sensorPulse=null, gatePulse=null, gatePulseMat=null, sensorPulseMat=null;
+let raycaster=null, pointerVec=null, inspectTargets=[], selectedInspect=null;
+let targetColorTmp = null;
+let has3D = false;
+let camAngle = 0.62, camRadius = 8.4, camHeight = 3.5;
+let targetAngle = 0.62, targetRadius = 8.4, targetHeight = 3.5;
+let targetLookAt = null, currentLookAt = null;
+let spin = 0, fbAngle = 0, pulsePhase = 0, lastFrame = performance.now();
+
+function getTempColorHex(tempC) {
+  if (tempC >= state.onThreshold) return 0xef4444;
+  if (tempC > state.offThreshold) return 0xf59e0b;
+  if (tempC <= 22) return 0x0ea5e9;
+  return 0x10b981;
+}
+
+function updateSensorDisplay(displayT) {
+  if (!sensorCtx || !sensorTex) return;
+  const key = `${displayT.toFixed(1)}_${state.unit}_${state.fanOn}`;
+  if (key === lastSensorDrawKey) return;
+  lastSensorDrawKey = key;
+
+  const w = sensorCanvas.width, h = sensorCanvas.height;
+  sensorCtx.fillStyle = '#09111e';
+  sensorCtx.fillRect(0, 0, w, h);
+  sensorCtx.strokeStyle = '#1e3a5f';
+  sensorCtx.lineWidth = 4;
+  sensorCtx.strokeRect(2, 2, w - 4, h - 4);
+
+  sensorCtx.fillStyle = '#7dd3fc';
+  sensorCtx.font = 'bold 18px ui-sans-serif, system-ui';
+  sensorCtx.textAlign = 'center';
+  sensorCtx.fillText('DS18B20 (SIM)', w / 2, 26);
+
+  const colorCss = displayT >= state.onThreshold ? '#f87171' : (displayT > state.offThreshold ? '#fbbf24' : '#34d399');
+  sensorCtx.fillStyle = colorCss;
+  sensorCtx.font = 'bold 42px ui-monospace, Menlo, Consolas, monospace';
+  sensorCtx.fillText(formatTemp(displayT), w / 2, 78);
+
+  sensorCtx.fillStyle = '#94a3b8';
+  sensorCtx.font = 'bold 15px ui-sans-serif, system-ui';
+  sensorCtx.fillText(state.fanOn ? 'FAN: ON' : 'FAN: OFF', w / 2, 108);
+
+  sensorTex.needsUpdate = true;
+}
+
+function updateInspectCard() {
+  const card = $('inspectCard');
+  if (!card || !selectedInspect) return;
+  const titleEl = $('inspectTitle');
+  const rowsEl = $('inspectRows');
+  if (!titleEl || !rowsEl) return;
+
+  const displayT = Math.round(state.temp * 10) / 10;
+  if (selectedInspect === 'fan') {
+    titleEl.textContent = '12V DC Ceiling Fan (Sim)';
+    const estW = (CONFIG.fanPowerW * state.fanSpeed / 100).toFixed(1);
+    rowsEl.innerHTML = `
+      <div class="inspect-row"><span>State</span><strong>${state.fanOn ? 'ON' : 'OFF'}</strong></div>
+      <div class="inspect-row"><span>Speed</span><strong>${state.fanSpeed}% (${state.mode.toUpperCase()})</strong></div>
+      <div class="inspect-row"><span>IRLZ44N Gate</span><strong>${state.fanOn ? 'HIGH (5 V)' : 'LOW (0 V)'}</strong></div>
+      <div class="inspect-row"><span>Est. Power</span><strong>${estW} W</strong></div>
+    `;
+  } else if (selectedInspect === 'sensor') {
+    titleEl.textContent = 'DS18B20 Sensor Node (Sim)';
+    rowsEl.innerHTML = `
+      <div class="inspect-row"><span>Reading</span><strong>${formatTemp(displayT)}</strong></div>
+      <div class="inspect-row"><span>ON / OFF</span><strong>${formatTemp(state.onThreshold)} / ${formatTemp(state.offThreshold)}</strong></div>
+      <div class="inspect-row"><span>1-Wire Bus</span><strong>Digital OK (Sim)</strong></div>
+      <div class="inspect-row"><span>Switches</span><strong>${state.fanSwitches}</strong></div>
+    `;
+  }
+}
+
+function setInspectTarget(kind) {
+  const card = $('inspectCard');
+  if (!card) return;
+  if (!kind) {
+    selectedInspect = null;
+    card.style.display = 'none';
+    return;
+  }
+  selectedInspect = kind;
+  updateInspectCard();
+  card.style.display = 'block';
+}
+
+function createFloorTileTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#1d2738';
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = '#26344b';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, 126, 126);
+  ctx.fillStyle = 'rgba(255,255,255,0.02)';
+  ctx.fillRect(4, 4, 120, 120);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 8);
+  return tex;
+}
+
+function createAirflowSpriteTexture() {
+  const c = document.createElement('canvas');
+  c.width = 32; c.height = 32;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(16, 16, 1, 16, 16, 15);
+  g.addColorStop(0, 'rgba(186, 230, 253, 0.95)');
+  g.addColorStop(0.5, 'rgba(56, 189, 248, 0.45)');
+  g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 32, 32);
+  return new THREE.CanvasTexture(c);
+}
+
+function createCircuitLabelTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, 512, 64);
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, 510, 62);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = 'bold 14px ui-sans-serif, system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText('DS18B20  ·  ARDUINO UNO  ·  LM7805  ·  IRLZ44N + 1N4007  ·  12V FAN', 256, 28);
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = '600 12px ui-sans-serif, system-ui';
+  ctx.fillText('ILLUSTRATIVE LOW-VOLTAGE BENCHTOP MODEL (SIMULATED)', 256, 50);
+  return new THREE.CanvasTexture(c);
+}
+
+function createPlaqueTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, 256, 64);
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(2, 2, 252, 60);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 18px ui-sans-serif, system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText('BEEE GROUP G19', 128, 28);
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = '600 12px ui-sans-serif, system-ui';
+  ctx.fillText('THERMAL CONTROL LAB', 128, 48);
+  return new THREE.CanvasTexture(c);
+}
+
+function init3D(){
+  try {
+    const canvas = $('scene3d');
+    if(!window.THREE){ throw new Error('Three.js not loaded'); }
+
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(46, 1, 0.1, 200);
+    raycaster = new THREE.Raycaster();
+    pointerVec = new THREE.Vector2();
+    targetColorTmp = new THREE.Color();
+
+    targetLookAt = new THREE.Vector3(0, 1.75, 0);
+    currentLookAt = new THREE.Vector3(0, 1.75, 0);
+
+    camera.position.set(
+      Math.sin(camAngle) * camRadius,
+      camHeight,
+      Math.cos(camAngle) * camRadius
+    );
+    camera.lookAt(currentLookAt);
+
+    scene.add(new THREE.HemisphereLight(0xc8deff, 0x0b101b, 1.15));
+    const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+    dir.position.set(4.5, 7.5, 4.5);
+    dir.castShadow = true;
+    dir.shadow.mapSize.width = 1024;
+    dir.shadow.mapSize.height = 1024;
+    dir.shadow.camera.near = 1;
+    dir.shadow.camera.far = 20;
+    dir.shadow.camera.left = -5;
+    dir.shadow.camera.right = 5;
+    dir.shadow.camera.top = 5;
+    dir.shadow.camera.bottom = -5;
+    dir.shadow.bias = -0.001;
+    scene.add(dir);
+
+    roomPointLight = new THREE.PointLight(0x7dd3fc, 0.55, 16);
+    roomPointLight.position.set(0, 3.2, 0); scene.add(roomPointLight);
+
+    buildRoom();
+    has3D = true;
+    $('fallback3d').style.display = 'none';
+
+    setTimeout(() => { resize3D(); }, 100);
+    render();
+  } catch(err) {
+    console.error("3D Initialization error:", err);
+    showFallback();
+  }
+}
+
+function buildRoom(){
+  inspectTargets = [];
+  const wallMat  = new THREE.MeshStandardMaterial({ color: 0x162032, roughness: 0.92 });
+  floorTex = createFloorTileTexture();
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: floorTex, roughness: 0.85, metalness: 0.08 });
+  const trimMat  = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(8,8), floorMat);
+  floor.rotation.x = -Math.PI/2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const floorGrid = new THREE.GridHelper(8, 16, 0x2a3b57, 0x182336);
+  floorGrid.position.y = 0.004;
+  scene.add(floorGrid);
+
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(8,4), wallMat);
+  back.position.set(0, 2, -4);
+  back.receiveShadow = true;
+  scene.add(back);
+
+  const left = new THREE.Mesh(new THREE.PlaneGeometry(8,4), wallMat);
+  left.rotation.y = Math.PI/2; left.position.set(-4, 2, 0);
+  left.receiveShadow = true;
+  scene.add(left);
+
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(8,8), new THREE.MeshStandardMaterial({ color: 0x0f1624, roughness: 1 }));
+  ceil.rotation.x = Math.PI/2; ceil.position.y = 4; scene.add(ceil);
+
+  // Room Baseboards
+  const baseBack = new THREE.Mesh(new THREE.BoxGeometry(8, 0.14, 0.05), trimMat);
+  baseBack.position.set(0, 0.07, -3.975); scene.add(baseBack);
+  const baseLeft = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 8), trimMat);
+  baseLeft.position.set(-3.975, 0.07, 0); scene.add(baseLeft);
+
+  // Architectural LED accent strip synced smoothly with temperature state
+  roomGlowMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0ea5e9, emissiveIntensity: 1.2 });
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.04, 0.04), roomGlowMat);
+  strip.position.set(0, 3.94, -3.95);
+  scene.add(strip);
+
+  // Lab Window with sill & mullions
+  const windowFrame = new THREE.Mesh(new THREE.BoxGeometry(2.58, 1.68, 0.06), trimMat);
+  windowFrame.position.set(-1.7, 2.35, -3.98);
+  scene.add(windowFrame);
+
+  windowGlassMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x1e40af, emissiveIntensity: 0.68, roughness: 0.25 });
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.5), windowGlassMat);
+  glass.position.set(-1.7, 2.35, -3.94); scene.add(glass);
+
+  const mullionV = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.52, 0.04), trimMat);
+  mullionV.position.set(-1.7, 2.35, -3.93); scene.add(mullionV);
+  const sill = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.06, 0.14), trimMat);
+  sill.position.set(-1.7, 1.50, -3.93); scene.add(sill);
+
+  // Workbench Desk
+  const deskMat = new THREE.MeshStandardMaterial({ color: 0x332720, roughness: 0.72, metalness: 0.06 });
+  const top = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 1.2), deskMat);
+  top.position.set(2.1, 0.95, -2.6);
+  top.castShadow = true;
+  top.receiveShadow = true;
+  scene.add(top);
+
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x131926, metalness: 0.65, roughness: 0.45 });
+  [-0.95, 0.95].forEach(dx => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 1.0), legMat);
+    leg.position.set(2.1 + dx, 0.47, -2.6);
+    leg.castShadow = true;
+    leg.receiveShadow = true;
+    scene.add(leg);
+  });
+
+  const deskLight = new THREE.SpotLight(0xfff4dc, 1.35, 6, Math.PI / 4, 0.45, 1);
+  deskLight.position.set(3.0, 2.3, -2.6);
+  deskLight.target.position.set(2.1, 1.0, -2.6);
+  scene.add(deskLight);
+  scene.add(deskLight.target);
+
+  // Wall Project Plaque & Lab Shelf
+  plaqueTex = createPlaqueTexture();
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.28), new THREE.MeshBasicMaterial({ map: plaqueTex }));
+  plaque.position.set(0.55, 2.85, -3.96); scene.add(plaque);
+
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 0.36), deskMat);
+  shelf.position.set(0.55, 2.15, -3.82);
+  shelf.castShadow = true; shelf.receiveShadow = true;
+  scene.add(shelf);
+  const book1 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 0.24), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.7 }));
+  book1.position.set(0.15, 2.31, -3.82); book1.castShadow = true; scene.add(book1);
+  const book2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.22), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 }));
+  book2.position.set(0.33, 2.29, -3.82); book2.castShadow = true; scene.add(book2);
+
+  // Desk Anti-static Mat & Sealed 12V Adapter Brick
+  const deskMatPad = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.01, 1.04), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 }));
+  deskMatPad.position.set(2.1, 1.005, -2.6);
+  deskMatPad.receiveShadow = true;
+  scene.add(deskMatPad);
+
+  const adapterBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.20), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 }));
+  adapterBox.position.set(1.32, 1.07, -2.96);
+  adapterBox.castShadow = true;
+  scene.add(adapterBox);
+
+  // Benchtop Prototype Circuit (Illustrative)
+  const circuitGroup = new THREE.Group();
+  circuitGroup.position.set(2.1, 1.02, -2.6);
+
+  const board = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.04, 0.88), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 }));
+  board.receiveShadow = true;
+  circuitGroup.add(board);
+
+  const bbGroove = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.01, 0.03), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+  bbGroove.position.set(0, 0.021, 0.05);
+  circuitGroup.add(bbGroove);
+
+  // Arduino Uno R3
+  const arduino = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.05, 0.53), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.45 }));
+  arduino.position.set(-0.38, 0.045, 0.05); circuitGroup.add(arduino);
+
+  const chip = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.02, 0.12), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 }));
+  chip.position.set(-0.38, 0.075, 0.05); circuitGroup.add(chip);
+
+  const chipPins = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.012, 0.14), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9 }));
+  chipPins.position.set(-0.38, 0.068, 0.05); circuitGroup.add(chipPins);
+
+  const usb = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.10, 0.12), new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.9, roughness: 0.2 }));
+  usb.position.set(-0.69, 0.075, -0.1); circuitGroup.add(usb);
+
+  const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.11, 0.13), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 }));
+  barrel.position.set(-0.69, 0.08, 0.2); circuitGroup.add(barrel);
+
+  const headerMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+  const hdr1 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.07, 0.03), headerMat);
+  hdr1.position.set(-0.38, 0.075, -0.19); circuitGroup.add(hdr1);
+  const hdr2 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.07, 0.03), headerMat);
+  hdr2.position.set(-0.38, 0.075, 0.29); circuitGroup.add(hdr2);
+
+  const pwrLed = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.02, 0.025), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.5 }));
+  pwrLed.position.set(-0.55, 0.075, -0.05); circuitGroup.add(pwrLed);
+
+  // LM7805 5V Regulator (Illustrative)
+  const regBody = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.05), new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.5 }));
+  regBody.position.set(-0.02, 0.07, -0.26); circuitGroup.add(regBody);
+  const regTab = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.12, 0.015), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.9 }));
+  regTab.position.set(-0.02, 0.085, -0.29); circuitGroup.add(regTab);
+
+  // IRLZ44N MOSFET Stage + 1N4007 Flyback Diode
+  const mosfetBoard = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.04, 0.30), new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.6 }));
+  mosfetBoard.position.set(0.45, 0.04, -0.08); circuitGroup.add(mosfetBoard);
+
+  const mosfetChip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.11), new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.5 }));
+  mosfetChip.position.set(0.42, 0.11, -0.08); circuitGroup.add(mosfetChip);
+
+  const mosfetTab = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.15, 0.11), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.95, roughness: 0.2 }));
+  mosfetTab.position.set(0.38, 0.12, -0.08); circuitGroup.add(mosfetTab);
+
+  const diode = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.09, 10), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4 }));
+  diode.rotation.z = Math.PI / 2; diode.position.set(0.50, 0.075, 0.02); circuitGroup.add(diode);
+
+  const termBlock = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.10, 0.18), new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 }));
+  termBlock.position.set(0.56, 0.08, -0.08); circuitGroup.add(termBlock);
+
+  relayLedMat = new THREE.MeshStandardMaterial({ color: 0x442222, emissive: 0xef4444, emissiveIntensity: 0.1 });
+  const mosfetLed = new THREE.Mesh(new THREE.SphereGeometry(0.035, 14, 14), relayLedMat);
+  mosfetLed.position.set(0.35, 0.08, 0.03); circuitGroup.add(mosfetLed);
+
+  relayPointLight = new THREE.PointLight(0xef4444, 0, 1.2);
+  relayPointLight.position.set(0.35, 0.18, 0.03);
+  circuitGroup.add(relayPointLight);
+
+  // DS18B20 Sensor & 4.7kΩ Pull-up
+  const sensor = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 16), new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.4 }));
+  sensor.position.set(-0.35, 0.12, 0.27); circuitGroup.add(sensor);
+
+  const res = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.08, 8), new THREE.MeshStandardMaterial({ color: 0xd4af37 }));
+  res.rotation.z = Math.PI/2; res.position.set(-0.18, 0.08, 0.27); circuitGroup.add(res);
+
+  // Routed Color-coded Wires (Red = 12V/5V Power, Yellow = 1-Wire DQ, Blue = MOSFET Gate)
+  const wireMatR = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.45 });
+  const wireMatY = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.45 });
+  const wireMatB = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.45 });
+
+  // Power trace: LM7805 -> Arduino & MOSFET
+  const wireR1 = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.018, 0.02), wireMatR);
+  wireR1.position.set(0.18, 0.045, 0.02); circuitGroup.add(wireR1);
+  const wireR2 = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.018, 0.22), wireMatR);
+  wireR2.position.set(-0.04, 0.045, -0.11); circuitGroup.add(wireR2);
+
+  // 1-Wire DQ trace: DS18B20 -> Pull-up -> Arduino
+  const wireY1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.018, 0.02), wireMatY);
+  wireY1.position.set(-0.25, 0.045, 0.21); circuitGroup.add(wireY1);
+  const wireY2 = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.018, 0.08), wireMatY);
+  wireY2.position.set(-0.13, 0.045, 0.24); circuitGroup.add(wireY2);
+
+  // Gate control trace: Arduino -> IRLZ44N Gate
+  const wireB1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.018, 0.02), wireMatB);
+  wireB1.position.set(0.14, 0.045, -0.06); circuitGroup.add(wireB1);
+  const wireB2 = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.018, 0.06), wireMatB);
+  wireB2.position.set(0.35, 0.045, -0.08); circuitGroup.add(wireB2);
+
+  // Circuit Component Label Strip
+  circuitLabelTex = createCircuitLabelTexture();
+  const labelStrip = new THREE.Mesh(new THREE.PlaneGeometry(1.66, 0.21), new THREE.MeshBasicMaterial({ map: circuitLabelTex }));
+  labelStrip.rotation.x = -Math.PI / 2;
+  labelStrip.position.set(0, 0.025, 0.44);
+  circuitGroup.add(labelStrip);
+
+  // Animated Signal Path Pulses (Sensor DQ -> Arduino, Arduino -> MOSFET Gate)
+  sensorPulseMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+  sensorPulse = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 10), sensorPulseMat);
+  sensorPulse.position.set(-0.35, 0.105, 0.20);
+  circuitGroup.add(sensorPulse);
+
+  gatePulseMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  gatePulse = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), gatePulseMat);
+  gatePulse.position.set(-0.05, 0.105, -0.06);
+  gatePulse.visible = false;
+  circuitGroup.add(gatePulse);
+
+  scene.add(circuitGroup);
+
+  // Wall-mounted DS18B20 Sensor Node + Live Display (Interactive)
+  const sensorGroup = new THREE.Group();
+  sensorGroup.position.set(-3.35, 2.35, -3.90);
+  sensorGroup.userData.inspectType = 'sensor';
+
+  const sensorBody = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.56, 0.12), new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.4 }));
+  sensorBody.castShadow = true;
+  sensorGroup.add(sensorBody);
+
+  const sensorProbe = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.20, 12), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 }));
+  sensorProbe.position.set(0, -0.34, 0);
+  sensorGroup.add(sensorProbe);
+
+  ledMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 1.4 });
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 16), ledMat);
+  led.position.set(0.24, 0.19, 0.06);
+  sensorGroup.add(led);
+
+  sensorCanvas = document.createElement('canvas');
+  sensorCanvas.width = 256;
+  sensorCanvas.height = 128;
+  sensorCtx = sensorCanvas.getContext('2d');
+  sensorTex = new THREE.CanvasTexture(sensorCanvas);
+  const displayPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.28), new THREE.MeshBasicMaterial({ map: sensorTex }));
+  displayPlane.position.set(0, -0.04, 0.065);
+  sensorGroup.add(displayPlane);
+
+  scene.add(sensorGroup);
+  inspectTargets.push(sensorGroup);
+
+  // Ceiling Fan Assembly (Interactive)
+  const fanGroup = new THREE.Group();
+  fanGroup.userData.inspectType = 'fan';
+
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.25 });
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.62, 16), metalMat);
+  rod.position.set(0, 3.69, 0);
+  rod.castShadow = true;
+  fanGroup.add(rod);
+
+  const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.12, 0.14, 24), metalMat);
+  canopy.position.set(0, 3.93, 0);
+  fanGroup.add(canopy);
+
+  const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.20, 24), metalMat);
+  housing.position.set(0, 3.32, 0);
+  housing.castShadow = true;
+  fanGroup.add(housing);
+
+  accentRingMat = new THREE.MeshStandardMaterial({ color: 0x475569, emissive: 0x38bdf8, emissiveIntensity: 0.05, metalness: 0.8, roughness: 0.2 });
+  const accentRing = new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.018, 12, 32), accentRingMat);
+  accentRing.rotation.x = Math.PI / 2;
+  accentRing.position.set(0, 3.32, 0);
+  fanGroup.add(accentRing);
+
+  fanRotor = new THREE.Group();
+  fanRotor.position.set(0, 3.20, 0);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.12, 24), metalMat);
+  hub.castShadow = true;
+  fanRotor.add(hub);
+
+  const bladeGeo = new THREE.BoxGeometry(1.65, 0.03, 0.28);
+  const bladeMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.35 });
+  for(let i = 0; i < 4; i++){
+    const a = i * Math.PI / 2;
+    const b = new THREE.Mesh(bladeGeo, bladeMat);
+    b.position.set(Math.cos(a) * 0.88, 0, Math.sin(a) * 0.88);
+    b.rotation.y = -a;
+    b.rotation.z = 0.09;
+    b.castShadow = true;
+    fanRotor.add(b);
+  }
+  fanGroup.add(fanRotor);
+  scene.add(fanGroup);
+  inspectTargets.push(fanGroup);
+
+  // Lightweight Airflow Particles beneath Fan
+  const pCount = 56;
+  const pPositions = new Float32Array(pCount * 3);
+  airflowMeta = [];
+  for (let i = 0; i < pCount; i++) {
+    const angle = (i / pCount) * Math.PI * 2 + Math.random() * 0.5;
+    const rad = 0.25 + Math.random() * 1.25;
+    const y = 0.6 + Math.random() * 2.4;
+    pPositions[i * 3] = Math.cos(angle) * rad;
+    pPositions[i * 3 + 1] = y;
+    pPositions[i * 3 + 2] = Math.sin(angle) * rad;
+    airflowMeta.push({ angle, rad, speedFactor: 0.8 + Math.random() * 0.5 });
+  }
+  const airGeo = new THREE.BufferGeometry();
+  airGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+  airflowTex = createAirflowSpriteTexture();
+  const airMat = new THREE.PointsMaterial({ color: 0xbae6fd, map: airflowTex, size: 0.13, transparent: true, opacity: 0, depthWrite: false });
+  airflowPoints = new THREE.Points(airGeo, airMat);
+  airflowPoints.visible = false;
+  scene.add(airflowPoints);
+}
+
+function updateCamera(){
+  if(!currentLookAt || !targetLookAt || !camera) return;
+  camAngle += (targetAngle - camAngle) * 0.1;
+  camRadius += (targetRadius - camRadius) * 0.1;
+  camHeight += (targetHeight - camHeight) * 0.1;
+
+  camera.position.set(
+    currentLookAt.x + Math.sin(camAngle) * camRadius,
+    camHeight,
+    currentLookAt.z + Math.cos(camAngle) * camRadius
+  );
+
+  currentLookAt.lerp(targetLookAt, 0.1);
+  camera.lookAt(currentLookAt);
+}
+
+function resize3D(){
+  if(!renderer || !camera) return;
+  const stage = $('stage');
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if(w < 10 || h < 10) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+
+function showFallback(){
+  has3D = false;
+  const c = $('scene3d'); if(c) c.style.display = 'none';
+  const fb = $('fallback3d'); if(fb) fb.style.display = 'grid';
+
+  if(scene) {
+    scene.traverse(child => {
+      if (child.isMesh) {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          const materials = Array.isArray(child.material) ? child.material : [child.material];
+          materials.forEach(m => {
+            if (m.map) m.map.dispose();
+            if (m.lightMap) m.lightMap.dispose();
+            if (m.bumpMap) m.bumpMap.dispose();
+            if (m.normalMap) m.normalMap.dispose();
+            if (m.specularMap) m.specularMap.dispose();
+            if (m.envMap) m.envMap.dispose();
+            m.dispose();
+          });
+        }
+      }
+    });
+    scene.clear();
+  }
+  if(renderer) {
+    try { renderer.dispose(); } catch(e){}
+    renderer = null;
+  }
+
+  [sensorTex, floorTex, airflowTex, circuitLabelTex, plaqueTex].forEach(tex => {
+    if(tex) { try { tex.dispose(); } catch(e){} }
+  });
+  sensorTex = null; floorTex = null; airflowTex = null; circuitLabelTex = null; plaqueTex = null;
+  sensorCanvas = null; sensorCtx = null; lastSensorDrawKey = '';
+  scene = null; camera = null; fanRotor = null; ledMat = null; relayLedMat = null;
+  roomGlowMat = null; relayPointLight = null; accentRingMat = null; roomPointLight = null; windowGlassMat = null;
+  airflowPoints = null; airflowMeta = null;
+  sensorPulse = null; gatePulse = null; gatePulseMat = null; sensorPulseMat = null;
+  raycaster = null; pointerVec = null; inspectTargets = []; targetColorTmp = null;
+  targetLookAt = null; currentLookAt = null;
+}
+
+function exportCsv() {
+  if (!state.history || state.history.length === 0) {
+    toast('No simulation data to export.', 'warn');
+    return;
+  }
+  let csv = 'Timestamp (s),Sim Time (MM:SS),Temperature (C),Temperature (F),Fan State,Fan Speed (%)\n';
+  state.history.forEach(pt => {
+    const timeSec = pt.t.toFixed(1);
+    const timeFmt = fmtTime(pt.t);
+    const tempC = pt.temp.toFixed(2);
+    const tempF = cToF(pt.temp).toFixed(2);
+    const fanState = pt.on ? 'ON' : 'OFF';
+    const fanSpd = pt.spd || (pt.on ? 100 : 0);
+    csv += `${timeSec},${timeFmt},${tempC},${tempF},${fanState},${fanSpd}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `BEEE_G19_SimData_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'_')}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Simulation history exported to CSV', 'ok');
+  logEvent('Exported simulation history as CSV', 'info');
+}
+
+function populatePrintReport() {
+  const container = $('printReport');
+  if (!container) return;
+
+  const displayT = Math.round(state.temp * 10) / 10;
+  const avgC = state.tempSamples ? (state.tempSum / state.tempSamples) : state.temp;
+  const dutyPct = state.simTime > 0 ? (state.fanOnTime / state.simTime * 100) : 0;
+  const estCost = (state.energyWh / 1000) * CONFIG.costPerKwh;
+  const bandC = state.onThreshold - state.offThreshold;
+  const bandText = state.unit === 'F' ? (bandC * 1.8).toFixed(1) + ' °F' : bandC.toFixed(1) + ' °C';
+  const scenarioEl = $('scenario');
+  const scenarioLabel = scenarioEl ? scenarioEl.options[scenarioEl.selectedIndex].text : state.scenario;
+
+  let chartImgHtml = '<div style="font-size:11.5px;color:#64748b;padding:12px 0">Chart snapshot unavailable.</div>';
+  const chartCanvas = $('chart');
+  if (chartCanvas && chartCanvas.width > 0 && chartCanvas.height > 0) {
+    try {
+      const dataUrl = chartCanvas.toDataURL('image/png');
+      chartImgHtml = `<img src="${dataUrl}" alt="Temperature Trend Graph (Last 60 s)"/>`;
+    } catch (e) {}
+  }
+
+  container.innerHTML = `
+    <div class="pr-head">
+      <div>
+        <h1 class="pr-title">BEEE Group G19 · Temperature Monitoring &amp; Fan-Control Simulator</h1>
+        <p class="pr-sub">First-Year B.Tech IT · PBL Project · Simulation Summary Report · Generated ${new Date().toLocaleString()}</p>
+      </div>
+      <span class="pr-badge">SIMULATED DATA</span>
+    </div>
+    <div class="pr-grid">
+      <div class="pr-box">
+        <h3>Current Status &amp; Configuration</h3>
+        <table class="pr-table">
+          <tr><td>Current Temperature (${state.unit === 'F' ? 'Fahrenheit' : 'Celsius'})</td><td>${formatTemp(displayT)}</td></tr>
+          <tr><td>Fan Status</td><td>${state.fanOn ? 'ON (' + state.fanSpeed + '%)' : 'OFF (0%)'}</td></tr>
+          <tr><td>Operating Mode</td><td>${state.mode.toUpperCase()}</td></tr>
+          <tr><td>ON / OFF Thresholds</td><td>${formatTemp(state.onThreshold)} / ${formatTemp(state.offThreshold)}</td></tr>
+          <tr><td>Hysteresis Band</td><td>${bandText}</td></tr>
+          <tr><td>Thermal Scenario</td><td>${scenarioLabel}</td></tr>
+        </table>
+      </div>
+      <div class="pr-box">
+        <h3>Runtime Telemetry &amp; Energy</h3>
+        <table class="pr-table">
+          <tr><td>Simulation Time</td><td>${fmtTime(state.simTime)} (${state.simTime.toFixed(1)} s)</td></tr>
+          <tr><td>Min / Max / Avg Temp</td><td>${formatTemp(state.minTemp)} / ${formatTemp(state.maxTemp)} / ${formatTemp(avgC)}</td></tr>
+          <tr><td>Fan ON Time (Duty Cycle)</td><td>${fmtTime(state.fanOnTime)} (${dutyPct.toFixed(1)}%)</td></tr>
+          <tr><td>Fan Switching Count</td><td>${state.fanSwitches}</td></tr>
+          <tr><td>Estimated Energy (2.4 W)</td><td>${state.energyWh.toFixed(3)} Wh</td></tr>
+          <tr><td>Estimated Cost (@ ₹8/kWh)</td><td>₹${estCost.toFixed(4)}</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="pr-chart-box">
+      <h3 style="font-size:11px;text-transform:uppercase;letter-spacing:0.6px;color:#475569;margin:0 0 8px">Temperature History Graph (Last 60 s)</h3>
+      ${chartImgHtml}
+    </div>
+    <div class="pr-disclaimer">
+      <strong>Simulated Data Disclaimer:</strong> All temperatures, switching events, thermal responses, energy consumption, and cost estimates in this report are generated by an educational software simulation model. No physical hardware prototype was constructed or measured.
+    </div>
+  `;
+}
+
+function printSummaryReport() {
+  populatePrintReport();
+  logEvent('Opening print summary report...', 'info');
+  window.print();
+}
+
+function bindShortcuts() {
+  window.addEventListener('keydown', e => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      $('btnPlay').click();
+    } else if (e.key === 'h' || e.key === 'H') {
+      e.preventDefault();
+      $('btnHeat').click();
+    } else if (e.key === 'c' || e.key === 'C') {
+      e.preventDefault();
+      $('btnCool').click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault();
+      $('btnReset').click();
+    }
+  });
+}
+
+function bindOrbit(){
+  const canvas = $('scene3d');
+  if(!canvas) return;
+  let dragging = false, downX = 0, downY = 0, lastX = 0, lastY = 0;
+
+  canvas.addEventListener('pointerdown', e => {
+    if(!has3D) return;
+    dragging = true; downX = e.clientX; downY = e.clientY; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch(err) {}
+    e.preventDefault();
+    e.stopPropagation();
+  }, { passive: false });
+
+  canvas.addEventListener('pointermove', e => {
+    if(!dragging || !has3D) return;
+    targetAngle = clamp(targetAngle - (e.clientX - lastX) * 0.008, -0.45, 1.5);
+    targetHeight = clamp(targetHeight - (e.clientY - lastY) * 0.02, 1.4, 5.6);
+    lastX = e.clientX; lastY = e.clientY;
+    e.preventDefault();
+    e.stopPropagation();
+  }, { passive: false });
+
+  canvas.addEventListener('wheel', e => {
+    if(!has3D) return;
+    targetRadius = clamp(targetRadius + e.deltaY * 0.006, 1.4, 11.5);
+    e.preventDefault();
+  }, { passive: false });
+
+  canvas.addEventListener('pointerup', e => {
+    if (!dragging) return;
+    dragging = false;
+    if (!has3D || !raycaster || !camera) return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
+      const rect = canvas.getBoundingClientRect();
+      pointerVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerVec, camera);
+      const hits = raycaster.intersectObjects(inspectTargets, true);
+      if (hits.length > 0) {
+        let obj = hits[0].object;
+        while (obj && !obj.userData.inspectType) obj = obj.parent;
+        if (obj && obj.userData.inspectType) {
+          setInspectTarget(obj.userData.inspectType);
+          return;
+        }
+      }
+      setInspectTarget(null);
+    }
+  });
+
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+}
+
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt = Math.min((now - lastFrame) / 1000, 0.05);
+  lastFrame = now;
+
+  if (state.running) {
+    const target = state.fanOn ? state.fanSpeed / 100 : 0;
+    spin += (target - spin) * Math.min(1, dt * 4);
+
+    if (fanRotor) fanRotor.rotation.y += dt * spin * 13;
+
+    if (airflowPoints && airflowMeta) {
+      airflowPoints.visible = spin > 0.02;
+      if (airflowPoints.visible) {
+        airflowPoints.material.opacity = Math.min(0.65, spin * 0.65);
+        const pos = airflowPoints.geometry.attributes.position.array;
+        for (let i = 0; i < airflowMeta.length; i++) {
+          const m = airflowMeta[i];
+          const idx = i * 3;
+          pos[idx + 1] -= dt * spin * 2.0 * m.speedFactor;
+          m.angle += dt * spin * 1.25;
+          if (pos[idx + 1] < 0.35) pos[idx + 1] = 3.05;
+          const spread = 1 + (3.05 - pos[idx + 1]) * 0.14;
+          pos[idx] = Math.cos(m.angle) * m.rad * spread;
+          pos[idx + 2] = Math.sin(m.angle) * m.rad * spread;
+        }
+        airflowPoints.geometry.attributes.position.needsUpdate = true;
+      }
+    }
+
+    pulsePhase = (pulsePhase + dt * 1.6) % 1;
+    if (sensorPulse) {
+      sensorPulse.visible = true;
+      sensorPulse.position.x = -0.35 + pulsePhase * 0.24;
+    }
+    if (gatePulse) {
+      gatePulse.visible = state.fanOn;
+      if (state.fanOn) {
+        gatePulse.position.x = -0.05 + pulsePhase * 0.42;
+      }
+    }
+
+    fbAngle += dt * spin * 420;
+
+    const icon = $('fanIcon');
+    if (icon) {
+      icon.style.transform = 'rotate(' + fbAngle.toFixed(1) + 'deg)';
+    }
+
+    const fb = $('fbRotor');
+    if (fb && !has3D) {
+      fb.style.transform = 'rotate(' + fbAngle.toFixed(1) + 'deg)';
+    }
+  }
+
+  updateCamera();
+  if(has3D && renderer && scene && camera) renderer.render(scene, camera);
+}
+
+function setMode(mode){
+  state.mode = mode;
+  $('modeAuto').classList.toggle('active', mode === 'auto');
+  $('modeManual').classList.toggle('active', mode === 'manual');
+  $('autoControls').style.display = mode === 'auto' ? 'block' : 'none';
+  $('manualControls').style.display = mode === 'manual' ? 'block' : 'none';
+
+  if(mode === 'manual'){ state.fanOn = false; state.fanSpeed = 0; }
+  evaluateControl(false, true);
+  $('fanToggle').textContent = state.fanOn ? 'Turn OFF' : 'Turn ON';
+  recordChartOnly();
+  render(); drawChart();
+  toast('Mode switched to ' + mode.toUpperCase());
+  logEvent('Mode switched to ' + mode.toUpperCase(), 'info');
+}
+
+function applyThresholds(){
+  let on = parseFloat($('onThresh').value);
+  let off = parseFloat($('offThresh').value);
+  if(!Number.isFinite(on)) on = 30;
+  if(!Number.isFinite(off)) off = 27;
+  on = Math.round(on * 2) / 2; off = Math.round(off * 2) / 2;
+  on = clamp(on, 16, 44); off = clamp(off, 15, 43);
+  if(on <= off + 0.5) off = Math.max(15, on - 1);
+  state.onThreshold = on; state.offThreshold = off;
+  $('onThresh').value = on; $('offThresh').value = off;
+  evaluateControl();
+  $('fanToggle').textContent = state.fanOn ? 'Turn OFF' : 'Turn ON';
+  recordChartOnly();
+  render(); drawChart();
+}
+
+function resetAll(showToast = true){
+  state.temp = 26; state.fanOn = false; state.fanSpeed = 0; state.manualSpeed = 70;
+  $('speedSlider').value = 70; $('speedLabel').textContent = '70%';
+
+  state.simTime = 0;
+  state.lastStatsSampleTime = 0;
+  state.fanOnTime = 0;
+  state.energyWh = 0;
+
+  state.overheatWarned = false; state.running = true;
+  state.noiseEnabled = false;
+  if ($('noiseToggle')) $('noiseToggle').checked = false;
+  state.onThreshold = 30; state.offThreshold = 27;
+  $('onThresh').value = 30; $('offThresh').value = 27;
+  state.scenario = 'warming'; $('scenario').value = 'warming';
+  state.mode = 'auto';
+  $('modeAuto').classList.add('active'); $('modeManual').classList.remove('active');
+  $('autoControls').style.display = 'block'; $('manualControls').style.display = 'none';
+  $('fanToggle').textContent = 'Turn ON';
+
+  state.tempSum = state.temp; state.tempSamples = 1;
+  state.minTemp = state.temp; state.maxTemp = state.temp;
+  $('btnPlay').textContent = 'Pause';
+  evaluateControl();
+  state.fanSwitches = 0;
+  state.history = [{ t: 0, temp: state.temp, on: state.fanOn, spd: state.fanSpeed }];
+
+  targetAngle = 0.62; targetRadius = 8.4; targetHeight = 3.5;
+  if(targetLookAt) targetLookAt.set(0, 1.75, 0);
+  $('btnCamCircuit').style.display = 'inline-flex';
+  $('btnCamRoom').style.display = 'none';
+
+  render(); drawChart();
+  if(showToast) {
+    toast('Simulation reset', 'ok');
+    logEvent('Simulation reset to defaults', 'info');
+  }
+}
+
+function demoBurst(){
+  resetAll(false);
+
+  state.temp = 27.5;
+  state.scenario = 'warming';
+  state.mode = 'auto';
+  state.fanOn = false;
+  state.fanSpeed = 0;
+  state.running = true;
+
+  $('scenario').value = 'warming';
+  $('modeAuto').classList.add('active');
+  $('modeManual').classList.remove('active');
+  $('autoControls').style.display = 'block';
+  $('manualControls').style.display = 'none';
+  $('fanToggle').textContent = 'Turn ON';
+  $('btnPlay').textContent = 'Pause';
+
+  evaluateControl(false);
+  state.fanSwitches = 0;
+
+  state.tempSum = state.temp;
+  state.tempSamples = 1;
+  state.minTemp = state.temp;
+  state.maxTemp = state.temp;
+  state.history = [{
+    t: state.simTime,
+    temp: state.temp,
+    on: state.fanOn,
+    spd: state.fanSpeed
+  }];
+
+  render(); drawChart();
+  toast('Demo started — watch for the fan to switch ON at 30.0 °C');
+  logEvent('Demo burst started at 27.5 °C', 'info');
+}
+
+function loadTest(name){
+  const presets = {
+    low:     { temp: 24.0, on: 30, off: 27, scenario: 'stable',  mode: 'auto' },
+    rising:  { temp: 29.0, on: 30, off: 27, scenario: 'warming', mode: 'auto' },
+    band:    { temp: 28.5, on: 30, off: 27, scenario: 'stable',  mode: 'auto', fanOn: true },
+    falling: { temp: 27.1, on: 30, off: 27, scenario: 'cooling', mode: 'auto', fanOn: true },
+    fluct:   { temp: 29.0, on: 30, off: 27, scenario: 'fluctuating', mode: 'auto' },
+    manual:  { temp: 26.0, on: 30, off: 27, scenario: 'stable',  mode: 'manual', fanOn: true, manualSpeed: 60 },
+    hot:     { temp: 39.0, on: 30, off: 27, scenario: 'stable',  mode: 'auto' },
+    reset:   { reset: true }
+  };
+  const p = presets[name];
+  if(!p) return;
+
+  if(p.reset){
+    resetAll();
+    document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === 'tab-sim'));
+    document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-sim'));
+    requestAnimationFrame(() => { resize3D(); drawChart(); });
+    return;
+  }
+
+  state.simTime = 0; state.lastStatsSampleTime = 0; state.fanOnTime = 0; state.energyWh = 0;
+  state.overheatWarned = false; state.running = true; $('btnPlay').textContent = 'Pause';
+  state.manualSpeed = 70; $('speedSlider').value = 70; $('speedLabel').textContent = '70%';
+
+  state.temp = p.temp !== undefined ? p.temp : 26;
+  state.scenario = p.scenario || 'warming';
+  state.onThreshold = p.on !== undefined ? p.on : 30;
+  state.offThreshold = p.off !== undefined ? p.off : 27;
+  state.mode = p.mode || 'auto';
+  state.fanOn = p.fanOn !== undefined ? p.fanOn : false;
+
+  if (state.mode === 'manual') state.fanSpeed = state.fanOn ? state.manualSpeed : 0;
+  else state.fanSpeed = 0;
+
+  $('onThresh').value = state.onThreshold; $('offThresh').value = state.offThreshold;
+  $('scenario').value = state.scenario;
+  $('modeAuto').classList.toggle('active', state.mode === 'auto');
+  $('modeManual').classList.toggle('active', state.mode === 'manual');
+  $('autoControls').style.display = state.mode === 'auto' ? 'block' : 'none';
+  $('manualControls').style.display = state.mode === 'manual' ? 'block' : 'none';
+  $('fanToggle').textContent = state.fanOn ? 'Turn OFF' : 'Turn ON';
+
+  if (p.manualSpeed !== undefined) {
+    state.manualSpeed = p.manualSpeed; $('speedSlider').value = state.manualSpeed;
+    $('speedLabel').textContent = state.manualSpeed + '%';
+  }
+
+  evaluateControl(false);
+  state.fanSwitches = 0;
+
+  state.tempSum = state.temp; state.tempSamples = 1;
+  state.minTemp = state.temp; state.maxTemp = state.temp;
+  state.history = [{ t: 0, temp: state.temp, on: state.fanOn, spd: state.fanSpeed }];
+
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === 'tab-sim'));
+  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-sim'));
+
+  requestAnimationFrame(() => { resize3D(); drawChart(); });
+  render();
+  toast('Test scenario loaded: ' + name.toUpperCase());
+  logEvent('Loaded test scenario: ' + name.toUpperCase(), 'info');
+}
+
+function bindUI(){
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s.id === btn.dataset.tab));
+      requestAnimationFrame(() => { resize3D(); drawChart(); });
+    });
+  });
+
+  $('btnThemeToggle').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    if (el.themeLabel) el.themeLabel.textContent = state.theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+    drawChart();
+  });
+
+  $('modeAuto').addEventListener('click', () => setMode('auto'));
+  $('modeManual').addEventListener('click', () => setMode('manual'));
+  $('onThresh').addEventListener('change', applyThresholds);
+  $('offThresh').addEventListener('change', applyThresholds);
+
+  $('fanToggle').addEventListener('click', () => {
+    if (!state.fanOn && state.manualSpeed === 0) {
+      toast('Set fan speed above 0% before turning it ON.', 'warn'); return;
+    }
+    setFanState(!state.fanOn, true);
+    state.fanSpeed = state.fanOn ? state.manualSpeed : 0;
+    $('fanToggle').textContent = state.fanOn ? 'Turn OFF' : 'Turn ON';
+    recordChartOnly();
+    render(); drawChart();
+  });
+
+  $('speedSlider').addEventListener('input', e => {
+    state.manualSpeed = parseInt(e.target.value, 10);
+    $('speedLabel').textContent = state.manualSpeed + '%';
+
+    if (state.mode === 'manual') {
+      if (state.manualSpeed === 0) {
+        setFanState(false, true);
+        $('fanToggle').textContent = 'Turn ON';
+      } else if (state.manualSpeed > 0 && !state.fanOn) {
+        setFanState(true, true);
+        $('fanToggle').textContent = 'Turn OFF';
+      }
+      evaluateControl();
+      recordChartOnly();
+    }
+    render();
+    drawChart();
+  });
+
+  $('scenario').addEventListener('change', e => {
+    state.scenario = e.target.value;
+    const text = e.target.options[e.target.selectedIndex].text;
+    toast('Scenario: ' + text);
+    logEvent('Scenario changed to ' + text, 'info');
+  });
+
+  const nudgeTemp = (delta) => {
+    const oldTemp = state.temp;
+    state.temp = clamp(state.temp + delta, CONFIG.minTemp, CONFIG.maxTemp);
+    evaluateControl(true);
+
+    if (state.temp !== oldTemp) {
+      state.tempSum += state.temp;
+      state.tempSamples++;
+      state.minTemp = Math.min(state.minTemp, state.temp);
+      state.maxTemp = Math.max(state.maxTemp, state.temp);
+      state.lastStatsSampleTime = state.simTime;
+    }
+
+    recordChartOnly();
+    render(); drawChart();
+  };
+
+  $('btnHeat').addEventListener('click', () => nudgeTemp(1));
+  $('btnCool').addEventListener('click', () => nudgeTemp(-1));
+
+  $('btnPlay').addEventListener('click', () => {
+    state.running = !state.running;
+    $('btnPlay').textContent = state.running ? 'Pause' : 'Resume';
+    toast(state.running ? 'Simulation resumed' : 'Simulation paused');
+  });
+
+  $('btnReset').addEventListener('click', () => resetAll(true));
+  $('btnDemo').addEventListener('click', demoBurst);
+
+  document.querySelectorAll('[data-test]').forEach(b => b.addEventListener('click', () => loadTest(b.dataset.test)));
+
+  $('btnCamCircuit').addEventListener('click', () => {
+    targetAngle = 0.12; targetRadius = 2.15; targetHeight = 2.05;
+    if(targetLookAt) targetLookAt.set(2.1, 1.04, -2.6);
+    $('btnCamCircuit').style.display = 'none';
+    $('btnCamRoom').style.display = 'inline-flex';
+    setInspectTarget(null);
+    toast('Focusing on illustrative benchtop circuit');
+  });
+  $('btnCamRoom').addEventListener('click', () => {
+    targetAngle = 0.62; targetRadius = 8.4; targetHeight = 3.5;
+    if(targetLookAt) targetLookAt.set(0, 1.75, 0);
+    $('btnCamCircuit').style.display = 'inline-flex';
+    $('btnCamRoom').style.display = 'none';
+    toast('Returning to room view');
+  });
+  $('btnCamReset').addEventListener('click', () => {
+    targetAngle = 0.62; targetRadius = 8.4; targetHeight = 3.5;
+    if(targetLookAt) targetLookAt.set(0, 1.75, 0);
+    $('btnCamCircuit').style.display = 'inline-flex';
+    $('btnCamRoom').style.display = 'none';
+    setInspectTarget(null);
+    toast('3D camera reset');
+  });
+  $('btnInspectClose').addEventListener('click', () => setInspectTarget(null));
+
+  $('btnExportCsv').addEventListener('click', exportCsv);
+  $('btnPrintReport').addEventListener('click', printSummaryReport);
+  window.addEventListener('beforeprint', populatePrintReport);
+  $('btnClearLog').addEventListener('click', () => {
+    state.eventLogs = [];
+    if ($('eventLog')) $('eventLog').innerHTML = '';
+    toast('Event log cleared');
+  });
+
+  $('btnUnitToggle').addEventListener('click', () => {
+    state.unit = state.unit === 'C' ? 'F' : 'C';
+    toast(`Temperature display switched to °${state.unit}`);
+    logEvent(`Display unit changed to °${state.unit}`, 'info');
+    render();
+    drawChart();
+  });
+
+  if ($('noiseToggle')) {
+    $('noiseToggle').addEventListener('change', e => {
+      state.noiseEnabled = e.target.checked;
+      toast(state.noiseEnabled ? 'Sensor jitter enabled (±0.3 °C)' : 'Sensor jitter disabled');
+      logEvent(`Sensor jitter ${state.noiseEnabled ? 'enabled' : 'disabled'}`, 'info');
+    });
+  }
+
+  bindShortcuts();
+
+  if(window.ResizeObserver){
+    const ro = new ResizeObserver(() => { resize3D(); drawChart(); });
+    ro.observe($('stage')); ro.observe($('chart').parentElement);
+  } else {
+    window.addEventListener('resize', () => { resize3D(); drawChart(); });
+  }
+  window.addEventListener('orientationchange', () => setTimeout(() => { resize3D(); drawChart(); }, 250));
+}
+
+function boot(){
+  try {
+    cacheEls(); bindUI(); bindOrbit(); init3D();
+  } catch (err) {
+    console.error("Boot error:", err);
+    showFallback();
+  }
+
+  state.tempSum = state.temp; state.tempSamples = 1;
+  state.minTemp = state.temp; state.maxTemp = state.temp;
+  evaluateControl(false);
+  state.fanSwitches = 0;
+  state.history = [{ t: 0, temp: state.temp, on: state.fanOn, spd: state.fanSpeed }];
+
+  render(); drawChart();
+
+  setTimeout(() => { resize3D(); drawChart(); }, 150);
+
+  requestAnimationFrame(frame);
+  setInterval(tick, CONFIG.tickMs);
+  toast('Simulator ready — all readings are SIMULATED DATA');
+}
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
+
+})();
+</script>
+</body>
+</html>
