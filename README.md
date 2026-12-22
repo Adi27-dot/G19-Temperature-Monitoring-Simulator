@@ -1,255 +1,152 @@
-# 🌡️ G19 – Temperature Monitoring & Fan-Control Simulator
+<div align="center">
 
-### 🌐 Live Demo
-🚀 **[Open Temperature Monitoring & Fan-Control Simulator](https://adi27-dot.github.io/G19-Temperature-Monitoring-Simulator/)**
+<img src="assets/g19-mark.svg" alt="G19 temperature monitoring simulator logo" width="112" height="112" />
 
-A browser-based **Temperature Monitoring and Automatic Fan-Control Simulation System** developed using HTML, CSS, JavaScript, and Three.js.
+# G19 — Temperature Monitoring & Fan-Control Simulator
 
-This project demonstrates how temperature monitoring and automatic cooling systems work through an interactive dashboard, 3D visualisation, and real-time simulation.
+**An interactive BEEE learning project demonstrating temperature-based automatic cooling.**
 
----
+[**Launch Live Simulator**](https://adi27-dot.github.io/G19-Temperature-Monitoring-Simulator/) · [View Source](https://github.com/Adi27-dot/G19-Temperature-Monitoring-Simulator)
 
-## 📌 Project Overview
+![Simulation](https://img.shields.io/badge/Project-Software%20Simulation-0ea5e9)
+![Course](https://img.shields.io/badge/Subject-BEEE-0ea5e9)
+![Group](https://img.shields.io/badge/Group-G19-0ea5e9)
+![Status](https://img.shields.io/badge/Hardware-Not%20Connected-f59e0b)
 
-The Temperature Monitoring & Fan-Control Simulator is an educational project designed to demonstrate an automatic cooling system.
-
-The system monitors simulated temperature readings and controls the fan according to predefined temperature thresholds.
-
-The proposed hardware system consists of a DS18B20 temperature sensor, Arduino Uno, MOSFET, and DC fan.
-
-A browser-based simulation has been developed to demonstrate the working principle without requiring a physical hardware setup.
+</div>
 
 ---
 
-## 🛠️ Technologies Used
+## Overview
 
-| Technology | Purpose |
+G19 is a browser-based educational simulator for a temperature monitoring and fan-control system. It combines an interactive dashboard, a Three.js 3D scene, live simulated telemetry, temperature graphs, thermal calculations and learning material.
+
+The application models a proposed system using a DS18B20 temperature sensor, Arduino Uno, MOSFET and DC fan. **The browser application is a simulation only; it does not read a physical sensor or control connected hardware.**
+
+## Features
+
+- **Live simulation dashboard:** temperature, fan state, run time, switching count and telemetry.
+- **3D visualisation:** interactive scene with orbit controls and component inspection.
+- **Automatic and manual modes:** compare threshold-based control with manual fan operation.
+- **Hysteresis control:** default fan ON at 30°C and OFF at 27°C.
+- **Temperature graph:** view recent simulated temperature behaviour.
+- **Thermal and energy calculations:** explore simplified model values and estimated operating cost.
+- **Eight test scenarios:** low, rising, hysteresis band, falling, fluctuating, manual override, overheat warning and reset.
+- **CSV export and printable report:** save the generated simulation history or print a summary.
+- **Learning resources:** hardware design, system flow, algorithm, limitations and viva questions.
+- **Responsive interface:** adapts to desktop and mobile browser sizes.
+- **2D fallback:** a simplified visual is provided when the 3D renderer cannot initialise.
+
+## Control principle
+
+The simulator uses a hysteresis band to avoid rapid fan switching around one threshold.
+
+| Temperature condition | Automatic fan response |
 |---|---|
-| HTML5 | Structure of the application |
-| CSS3 | Styling and responsive interface |
-| JavaScript | Simulation logic and functionality |
-| Three.js (r128) | 3D visualisation |
-| Canvas 2D | Graphs and visualisation fallback |
+| At or above 30°C | Switch ON |
+| Between 27°C and 30°C | Keep the previous state |
+| At or below 27°C | Switch OFF |
 
----
+The ON and OFF thresholds can be adjusted in the simulator. The overheat alert is a separate educational warning.
 
-## ✨ Key Features
-
-### 📊 1. Interactive Dashboard
-- Displays current temperature.
-- Shows fan status.
-- Displays system running time.
-- Tracks fan switching count.
-- Provides important simulation information.
-
-### 🌀 2. 3D Visualisation
-- Interactive 3D simulation environment.
-- Visual representation of the cooling system.
-- Animated fan operation.
-- Hardware and system visualisation.
-
-### 🌡️ 3. Temperature Monitoring
-- Simulated temperature readings.
-- Continuous temperature updates.
-- Temperature monitoring through an interactive interface.
-- Graphical representation of temperature changes.
-
-### ⚙️ 4. Automatic and Manual Modes
-- Automatic fan control based on temperature.
-- Manual fan control for testing.
-- Demonstration of different operating conditions.
-
-### 🔄 5. Hysteresis Control
-- Fan switches ON when temperature reaches 30°C.
-- Fan switches OFF when temperature falls to 27°C.
-- Helps demonstrate stable temperature-based switching.
-
-### 📈 6. Temperature Graph
-- Displays temperature variations.
-- Shows changes during simulation.
-- Helps analyse system behaviour.
-
-### 🧮 7. Thermal Calculations
-- Demonstrates temperature-related calculations.
-- Provides additional information about system performance.
-
-### 🔌 8. Hardware Design
-- Illustrates the proposed hardware arrangement.
-- Demonstrates the connection between the temperature sensor, Arduino, MOSFET, and fan.
-
-### 🧪 9. Test Cases
-Includes eight simulated test cases to demonstrate different operating conditions.
-
-### 📄 10. Report Generation
-- Generates a simulation report.
-- Supports CSV telemetry export.
-- Provides recorded simulation information.
-
-### 🎓 11. Viva Preparation
-- Includes project-related questions and answers.
-- Helps understand the working principle and implementation.
-
-### 📱 12. Responsive Interface
-- User-friendly interface.
-- Supports different screen sizes.
-- Designed for desktop and mobile browsers.
-
----
-
-## 🔌 Proposed Hardware Components
-
-| Component | Purpose |
-|---|---|
-| DS18B20 Temperature Sensor | Measures temperature |
-| Arduino Uno (ATmega328P) | Processes temperature readings |
-| IRLZ44N MOSFET | Controls the fan |
-| 12V DC Fan | Provides cooling |
-| 1N4007 Diode | Flyback protection |
-| LM7805 Voltage Regulator | Voltage regulation |
-
-**Proposed Hardware Block:**
+## Proposed hardware arrangement
 
 ```text
-DS18B20 Temperature Sensor
-           ↓
+DS18B20 temperature sensor
+          │
+          ▼
       Arduino Uno
-           ↓
-       MOSFET
-           ↓
-       12V DC Fan
+          │
+          ▼
+      MOSFET driver
+          │
+          ▼
+       12V DC fan
 ```
 
-*Note: The above represents the proposed hardware system. The current project demonstrates its working through software simulation.*
-
----
-
-## ⚙️ Working Principle
-
-The system demonstrates temperature-based automatic fan control.
-
-1. The temperature sensor in the proposed hardware measures the surrounding temperature.
-2. The Arduino processes the temperature reading.
-3. The controller checks the temperature against predefined thresholds.
-4. The MOSFET controls the DC fan.
-5. The simulation displays the temperature and fan status.
-
-### Temperature Control Logic
-
-| Temperature Condition | Fan Status |
+| Component | Intended role |
 |---|---|
-| Temperature below 27°C | OFF |
-| Temperature reaches 30°C | ON |
-| Temperature between 27°C and 30°C | Maintains previous state |
-| Temperature falls to 27°C | OFF |
+| DS18B20 | Temperature sensing |
+| Arduino Uno (ATmega328P) | Reads and processes the sensor value |
+| IRLZ44N MOSFET | Switches the fan load |
+| 12V DC fan | Cooling |
+| 1N4007 diode | Illustrative flyback protection |
+| LM7805 regulator | Illustrative voltage regulation |
 
-### Hysteresis Control
+> **Hardware note:** This is the proposed educational design shown in the project material. The circuit has not been physically verified as part of this browser simulator. Check component datasheets and obtain qualified supervision before building any real circuit.
 
-The system uses a hysteresis range of **27°C–30°C**.
+## Technology stack
 
-- Fan ON threshold: 30°C
-- Fan OFF threshold: 27°C
-
-This prevents unnecessary rapid switching when the temperature fluctuates near the control threshold.
-
----
-
-## 🧪 Simulation Test Cases
-
-The project includes eight test cases:
-
-| Test Case | Description |
+| Technology | Use |
 |---|---|
-| 1. Low Temperature | Checks fan operation at low temperature |
-| 2. Rising Temperature | Demonstrates fan activation as temperature increases |
-| 3. Hysteresis Band | Checks fan behaviour between 27°C and 30°C |
-| 4. Falling Temperature | Demonstrates fan deactivation as temperature decreases |
-| 5. Fluctuating Temperature | Checks system response to temperature variations |
-| 6. Manual Override | Demonstrates manual fan control |
-| 7. Overheat Warning | Demonstrates an over-temperature warning |
-| 8. System Reset | Resets the simulation to its initial state |
+| HTML5 | Page structure |
+| CSS3 | Responsive interface and themes |
+| JavaScript | Simulation logic, controls and telemetry |
+| Three.js r128 | 3D visualisation |
+| Canvas 2D | Temperature graph and fallback visuals |
 
----
+The Three.js library is loaded from a CDN. An internet connection is therefore required for the full 3D experience when running the project locally. The simulator includes a simplified fallback if the 3D renderer is unavailable.
 
-## ▶️ How to Run the Project
+## Run locally
 
-### Method 1: Run Directly from GitHub Pages
+1. Clone or download this repository.
+2. Open the project folder.
+3. Open `index.html` in a modern browser.
+4. For the full 3D scene, connect to the internet so the Three.js CDN library can load.
 
-1. Open the Live Demo link.
-2. Wait for the simulator to load.
-3. Explore the dashboard and simulation features.
+No build step is required.
 
-🌐 **[Launch Live Simulator](https://adi27-dot.github.io/G19-Temperature-Monitoring-Simulator/)**
+## Repository structure
 
-### Method 2: Run Locally
+```text
+G19-Temperature-Monitoring-Simulator/
+├── assets/
+│   └── g19-mark.svg       # Project logo and SVG favicon
+├── index.html             # Complete simulator application
+├── README.md              # Project documentation
+├── robots.txt             # Crawler guidance
+└── sitemap.xml            # Public page sitemap
+```
 
-1. Download or clone this repository.
-2. Locate the `index.html` file.
-3. Open it in a modern web browser.
-4. Start exploring the simulator.
-
-**Note:** An internet connection is required for loading the Three.js library through its CDN. A 2D fallback is available when WebGL is unavailable.
-
----
-
-## ⚠️ Project Limitations
-
-- The project uses simulated temperature readings rather than an actual temperature sensor.
-- No physical hardware prototype is connected to the application.
-- Energy consumption and cost calculations use simplified assumptions.
-- The illustrated circuit represents a proposed design and has not been physically verified.
-- Manual variable-speed fan control is a software simulation; the proposed hardware control demonstrates ON/OFF operation.
-
----
-
-## 🚀 Future Scope
-
-The project can be enhanced with the following improvements:
-
-- Integration with an actual Arduino Uno.
-- Real-time temperature monitoring using a DS18B20 sensor.
-- PWM-based fan speed control.
-- ESP32-based Wi-Fi monitoring.
-- IoT-based remote monitoring.
-- PIR sensor integration for occupancy detection.
-- Improved data logging and system analytics.
-
----
-
-## 👥 Project Information
+## Academic project information
 
 | Detail | Information |
 |---|---|
-| Project Title | Temperature Monitoring & Fan-Control Simulator |
-| Group | G19 |
+| Project group | G19 |
 | Department | Information Technology |
-| Academic Year | First Year B.Tech |
+| Programme | First Year B.Tech |
 | Subject | Basic Electrical and Electronics Engineering (BEEE) |
-| Project Type | Problem-Based Learning (PBL) |
+| Project type | Problem-Based Learning (PBL) |
+
+## Limitations
+
+- Temperature values are generated by the software model, not a physical DS18B20 sensor.
+- No Arduino, MOSFET, fan or other physical hardware is connected to the application.
+- Energy and cost values are estimates based on simplified assumptions.
+- The proposed circuit is illustrative and has not been validated through a physical prototype.
+- Manual fan speed is simulated in software; the proposed hardware description focuses on ON/OFF switching.
+
+## Possible future work
+
+- Connect a real temperature sensor and microcontroller.
+- Add a properly designed and tested PWM fan-control stage.
+- Introduce ESP32-based telemetry and remote monitoring.
+- Add persistent data logging and expanded performance analysis.
+
+## Learning outcomes
+
+This project demonstrates temperature monitoring concepts, hysteresis control, basic electronic components, simulated telemetry, interactive visualisation and browser-based application development.
+
+## Disclaimer
+
+This project is intended for educational demonstration. All readings, graphs, calculations, animations and hardware actions shown in the application are simulated. It must not be treated as a tested hardware controller or as instructions to connect a real electrical circuit.
 
 ---
 
-## 📚 Learning Outcomes
+<div align="center">
 
-Through this project, we explored:
+**G19 · Temperature Monitoring & Fan-Control Simulator**
 
-- Basic temperature monitoring concepts.
-- Automatic fan-control mechanisms.
-- Hysteresis-based control systems.
-- Basic electronic components and their functions.
-- HTML, CSS, and JavaScript development.
-- Three.js-based 3D visualisation.
-- Simulation and testing of different operating conditions.
+[Open the simulator](https://adi27-dot.github.io/G19-Temperature-Monitoring-Simulator/)
 
----
-
-## ⚖️ Disclaimer
-
-This project is developed for educational and demonstration purposes.
-
-All temperature readings, graphs, animations, and hardware operations displayed in the application are simulated. The application does not currently control a physically connected temperature sensor, Arduino, or cooling fan.
-
----
-
-## ⭐ Support
-
-If you find this project interesting, consider giving the repository a ⭐ on GitHub!
+</div>
