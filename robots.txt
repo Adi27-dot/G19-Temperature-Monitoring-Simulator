@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://adi27-dot.github.io/G19-Temperature-Monitoring-Simulator/sitemap.xml
