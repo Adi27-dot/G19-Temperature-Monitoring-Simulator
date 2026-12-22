@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">G19 Temperature Monitoring</title>
+  <desc id="desc">A temperature gauge combined with a four-blade cooling fan, representing the G19 temperature monitoring simulator.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304a"/>
+      <stop offset="1" stop-color="#071522"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="27" fill="url(#bg)" stroke="#38bdf8" stroke-width="3"/>
+  <circle cx="64" cy="56" r="35" fill="none" stroke="#24445d" stroke-width="5"/>
+  <g fill="url(#accent)">
+    <path d="M64 55 C48 45 48 28 60 22 C72 16 79 29 70 42 Z"/>
+    <path d="M65 55 C82 40 99 47 99 60 C99 73 84 76 73 66 Z"/>
+    <path d="M65 57 C80 73 73 91 60 92 C47 93 43 78 54 67 Z"/>
+    <path d="M63 57 C47 72 30 64 31 51 C32 38 47 35 56 46 Z"/>
+  </g>
+  <circle cx="64" cy="56" r="8" fill="#e0f2fe" stroke="#0c4a6e" stroke-width="3"/>
+  <path d="M64 13v8M105 56h8M64 91v6M15 56h8" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/>
+  <text x="64" y="113" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="800" letter-spacing="2" fill="#f0f9ff">G19</text>
+</svg>
