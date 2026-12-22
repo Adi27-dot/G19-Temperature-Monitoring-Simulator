@@ -3044,7 +3044,8 @@ function exportCsv() {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  // Allow the browser to begin the download before releasing its object URL.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast('Simulation history exported to CSV', 'ok');
   logEvent('Exported simulation history as CSV', 'info');
 }
